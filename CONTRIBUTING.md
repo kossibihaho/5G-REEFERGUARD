@@ -1,8 +1,37 @@
-# Guide de contribution
-
 ## Organisation du travail
 
-Chaque membre travaille sur la partie qui lui a été attribuée. Consultez les fichiers du dossier `repartition_des_taches/` pour connaître les tâches à réaliser.
+Le projet est organisé en six parties, dont une partie déjà réalisée et cinq parties correspondant aux travaux restants.
+
+Chaque membre est responsable de sa partie, tout en collaborant avec les autres pour garantir la cohérence de l'ensemble du projet.
+
+Consulter le dossier `repartition_des_taches/` pour connaître les objectifs, les tâches, les livrables et les critères de validation de chaque partie.
+
+### Répartition des responsabilités
+
+| Fichier | Domaine | Responsabilité |
+|---|---|---|
+| `partie1_deja_realise.md` | Infrastructure initiale | Travaux déjà réalisés |
+| `partie2.md` | Open5GS | Déploiement du cœur 5G SA |
+| `partie3.md` | UERANSIM | Simulation du gNodeB et des UE |
+| `partie4.md` | MIoT | Simulation des conteneurs frigorifiques et backend MQTT |
+| `partie5.md` | eMBB | Génération et transmission des flux vidéo |
+| `partie6.md` | Intégration et QoS | Kubernetes, supervision et évaluation des performances |
+
+La partie 1 constitue un historique des travaux terminés. Elle ne doit pas être attribuée comme une nouvelle tâche.
+
+### Branches recommandées
+
+Chaque membre travaille sur une branche dédiée à sa partie :
+
+- `feature/open5gs`
+- `feature/ueransim`
+- `feature/miot`
+- `feature/embb-video`
+- `feature/integration-qos`
+
+La branche `main` contient uniquement les versions validées et intégrées du projet.
+
+---
 
 ## Règles à respecter
 
