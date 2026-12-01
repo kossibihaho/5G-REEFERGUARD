@@ -1,0 +1,250 @@
+---
+- name: Configuration de l'environnement 5G-REEFERGUARD
+  hosts: local
+  connection: local
+  become: true
+  gather_facts: true
+
+  vars:
+    timezone: Africa/Casablanca
+
+    system_packages:
+      - git
+      - curl
+      - wget
+      - vim
+      - tree
+      - htop
+      - jq
+      - unzip
+      - zip
+      - ca-certificates
+      - gnupg
+      - lsb-release
+      - software-properties-common
+      - build-essential
+      - pkg-config
+
+    network_packages:
+      - iproute2
+      - iputils-ping
+      - net-tools
+      - dnsutils
+      - traceroute
+      - tcpdump
+      - ethtool
+      - iperf3
+      - socat
+      - conntrack
+      - ebtables
+
+    python_packages:
+      - python3
+      - python3-pip
+      - python3-venv
+      - python3-dev
+
+    application_packages:
+      - ffmpeg
+      - mosquitto
+      - mosquitto-clients
+      - postgresql
+      - postgresql-contrib
+
+  tasks:
+
+    # --------------------------------------------------
+    # 1. PREPARATION DU SYSTEME
+    # --------------------------------------------------
+
+    - name: Mettre à jour le cache APT
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Mettre à niveau les paquets Ubuntu
+      ansible.builtin.apt:
+        upgrade: dist
+
+    - name: Installer les outils système
+      ansible.builtin.apt:
+        name: "{{ system_packages }}"
+        state: present
+
+    - name: Installer les outils réseau
+      ansible.builtin.apt:
+        name: "{{ network_packages }}"
+        state: present
+
+    - name: Installer Python et ses dépendances
+      ansible.builtin.apt:
+        name: "{{ python_packages }}"
+        state: present
+
+    - name: Configurer le fuseau horaire
+      ansible.builtin.command:
+        cmd: "timedatectl set-timezone {{ timezone }}"
+      changed_when: false
+
+    # --------------------------------------------------
+    # 2. INSTALLATION DE DOCKER
+    # --------------------------------------------------
+
+    - name: Créer le dossier des clés APT
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Télécharger la clé officielle Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: '0644'
+
+    - name: Déterminer l'architecture du système
+      ansible.builtin.command:
+        cmd: dpkg --print-architecture
+      register: docker_architecture
+      changed_when: false
+
+    - name: Déterminer le nom de code Ubuntu
+      ansible.builtin.shell:
+        cmd: . /etc/os-release && echo "$VERSION_CODENAME"
+        executable: /bin/bash
+      register: ubuntu_codename
+      changed_when: false
+
+    - name: Ajouter le dépôt officiel Docker
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ docker_architecture.stdout }}
+          signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu
+          {{ ubuntu_codename.stdout }} stable
+        filename: docker
+        state: present
+
+    - name: Installer Docker Engine et Docker Compose
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+
+    - name: Activer et démarrer Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Ajouter l'utilisateur reeferguard au groupe Docker
+      ansible.builtin.user:
+        name: reeferguard
+        groups: docker
+        append: true
+
+    # --------------------------------------------------
+    # 3. INSTALLATION DE KUBECTL
+    # --------------------------------------------------
+
+    - name: Créer le dossier des clés Kubernetes
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Télécharger la clé du dépôt Kubernetes
+      ansible.builtin.get_url:
+        url: https://pkgs.k8s.io/core:/stable:/v1.34/deb/Release.key
+        dest: /tmp/kubernetes-release.key
+        mode: '0644'
+
+    - name: Convertir la clé Kubernetes au format keyring
+      ansible.builtin.command:
+        cmd: gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/kubernetes-release.key
+      args:
+        creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+    - name: Ajouter le dépôt Kubernetes
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.34/deb/ /"
+        filename: kubernetes
+        state: present
+
+    - name: Installer kubectl
+      ansible.builtin.apt:
+        update_cache: true
+        name: kubectl
+        state: present
+
+    # --------------------------------------------------
+    # 4. INSTALLATION DE MINIKUBE
+    # --------------------------------------------------
+
+    - name: Télécharger Minikube
+      ansible.builtin.get_url:
+        url: https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+        dest: /usr/local/bin/minikube
+        mode: '0755'
+
+    # --------------------------------------------------
+    # 5. INSTALLATION DES OUTILS APPLICATIFS
+    # --------------------------------------------------
+
+    - name: Installer les outils vidéo et les services applicatifs
+      ansible.builtin.apt:
+        name: "{{ application_packages }}"
+        state: present
+
+    - name: Activer Mosquitto
+      ansible.builtin.systemd:
+        name: mosquitto
+        enabled: true
+        state: started
+
+    - name: Activer PostgreSQL
+      ansible.builtin.systemd:
+        name: postgresql
+        enabled: true
+        state: started
+
+    # --------------------------------------------------
+    # 6. VERIFICATION DES INSTALLATIONS
+    # --------------------------------------------------
+
+    - name: Vérifier Docker
+      ansible.builtin.command:
+        cmd: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Vérifier Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose version
+      register: compose_version
+      changed_when: false
+
+    - name: Vérifier kubectl
+      ansible.builtin.command:
+        cmd: kubectl version --client
+      register: kubectl_version
+      changed_when: false
+
+    - name: Vérifier Minikube
+      ansible.builtin.command:
+        cmd: minikube version
+      register: minikube_version
+      changed_when: false
+
+    - name: Afficher les versions installées
+      ansible.builtin.debug:
+        msg:
+          - "{{ docker_version.stdout }}"
+          - "{{ compose_version.stdout }}"
+          - "{{ kubectl_version.stdout }}"
+          - "{{ minikube_version.stdout }}"
