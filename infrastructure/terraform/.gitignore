@@ -1,0 +1,29 @@
+
+# Terraform - fichiers temporaires
+.terraform/
+
+# Terraform - fichiers d'etat et sauvegardes
+terraform.tfstate
+terraform.tfstate.*
+*.tfstate
+*.tfstate.*
+
+# Variables locales et secrets
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+
+# Logs
+crash.log
+crash.*.log
+
+# Images ISO
+images/*.iso
+
+# Fichiers temporaires et sauvegardes locales
+*.bak
+*.tmp
+
+# Sauvegardes locales de scripts et configurations
+*.before-*
