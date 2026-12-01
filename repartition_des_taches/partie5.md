@@ -1,4 +1,4 @@
-# PARTIE 5 — Cas d'usage eMBB : transmission vidéo
+# PARTIE 5 : Cas d'usage eMBB : transmission vidéo
 
 ## 1. Objectif
 
