@@ -1,4 +1,4 @@
-# PARTIE 4 — Cas d'usage MIoT : surveillance des conteneurs frigorifiques
+# PARTIE 4 : Cas d'usage MIoT : surveillance des conteneurs frigorifiques
 
 ## 1. Objectif
 
