@@ -1,4 +1,4 @@
-# PARTIE 2 — Déploiement du cœur du réseau 5G privé avec Open5GS
+# PARTIE 2 : Déploiement du cœur du réseau 5G privé avec Open5GS
 
 ## 1. Objectif
 
@@ -55,4 +55,4 @@ Cette partie doit fournir un cœur 5G opérationnel auquel la simulation RAN et 
 - Les fonctions essentielles du cœur sont opérationnelles.
 - Les paramètres réseau sont documentés.
 - Les profils des abonnés sont disponibles.
-- Le membre 3 dispose des informations nécessaires pour connecter UERANSIM.
+- La personne chargée de faire la partie3 dispose des informations nécessaires pour connecter UERANSIM.
