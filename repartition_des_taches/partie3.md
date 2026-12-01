@@ -1,4 +1,4 @@
-# PARTIE 3 — Simulation du réseau d'accès 5G avec UERANSIM
+# PARTIE 3 : Simulation du réseau d'accès 5G avec UERANSIM
 
 ## 1. Objectif
 
@@ -62,4 +62,4 @@ Cette partie doit permettre de connecter des UE simulés au cœur 5G SA dévelop
 - Les UE peuvent s'enregistrer.
 - Les sessions PDU sont établies.
 - Les équipements obtiennent une connectivité vérifiée.
-- Les informations nécessaires aux membres 4 et 5 sont disponibles.
+- Les informations nécessaires aux personnes chargées de faire les parties 4 et 5 sont disponibles.
