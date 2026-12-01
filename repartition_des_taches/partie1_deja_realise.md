@@ -1,4 +1,4 @@
-# PARTIE 1 — Travaux déjà réalisés : infrastructure et environnement de base
+# PARTIE 1 (Travaux déjà réalisés) : infrastructure et environnement de base
 
 ## 1. Objectif
 
@@ -61,5 +61,3 @@ Ils ne doivent pas être recommencés inutilement.
 Les éléments ci-dessus ont été réalisés ou installés et vérifiés selon les tests déjà effectués.
 
 Certains outils installés, notamment Minikube, nécessitent encore leur mise en service pour les besoins des prochaines étapes.
-
-**Important :** cette partie constitue un état des travaux antérieurs. Elle ne représente pas une mission supplémentaire à attribuer à un membre.
