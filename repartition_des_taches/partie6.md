@@ -1,4 +1,4 @@
-# PARTIE 6 — Intégration, Kubernetes, supervision et évaluation QoS
+# PARTIE 6 : Intégration, Kubernetes, supervision et évaluation QoS
 
 ## 1. Objectif
 
@@ -125,8 +125,8 @@ La latence est un indicateur complémentaire. Elle ne constitue pas l'objectif c
 
 ## 7. Collaboration
 
-- Travailler avec le membre 2 pour les informations du cœur 5G.
-- Travailler avec le membre 3 pour la connectivité RAN et UE.
-- Travailler avec le membre 4 pour les métriques MIoT.
-- Travailler avec le membre 5 pour les métriques eMBB.
+- Travailler avec la personne qui fait la partie 2 pour les informations du cœur 5G.
+- Travailler avec la personne qui fait la partie 3 pour la connectivité RAN et UE.
+- Travailler avec la personne qui fait la partie 4 pour les métriques MIoT.
+- Travailler avec la personne qui fait la partie 5 pour les métriques eMBB.
 - Coordonner l'intégration et la démonstration finale.
