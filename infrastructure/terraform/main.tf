@@ -1,6 +1,6 @@
 
 terraform {
-  required_version = ">= 1.0.0"
+  required_version = ">= 1.4.0"
 }
 
 variable "vm_name" {
@@ -69,13 +69,13 @@ resource "terraform_data" "reeferguard_vm" {
     working_dir = path.module
 
     environment = {
-      VM_NAME        = var.vm_name
-      VM_CPUS        = tostring(var.vm_cpus)
-      VM_MEMORY      = tostring(var.vm_memory)
-      VM_DISK        = tostring(var.vm_disk)
-      VM_USERNAME    = var.vm_username
-      VM_HOSTNAME    = var.vm_hostname
-      UBUNTU_ISO_URL = var.ubuntu_iso_url
+      VM_NAME            = var.vm_name
+      VM_CPUS            = tostring(var.vm_cpus)
+      VM_MEMORY          = tostring(var.vm_memory)
+      VM_DISK            = tostring(var.vm_disk)
+      VM_USERNAME        = var.vm_username
+      VM_HOSTNAME        = var.vm_hostname
+      UBUNTU_ISO_URL     = var.ubuntu_iso_url
       TF_VAR_vm_password = var.vm_password
     }
   }

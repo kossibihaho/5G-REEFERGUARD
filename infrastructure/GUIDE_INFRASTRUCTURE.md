@@ -21,6 +21,7 @@ infrastructure/
     ├── inventory.ini
     ├── site.yml
     └── GUIDE_CONFIGURATION.md
+```
 
 3. Étape 1 : Préparer l'environnement
 Avant de commencer, vérifier la disponibilité des outils suivants.
@@ -36,7 +37,7 @@ Vérifier que la machine hôte et la machine virtuelle sont opérationnelles ava
 
 4. Étape 2 : Récupérer le dépôt GitHub
 Sur la machine hôte, récupérer le dépôt :
-git clone git@github.com:kossibihaho/5G-REEFERGUARD.git
+git clone https://github.com/kossibihaho/5G-REEFERGUARD.git
 cd 5G-REEFERGUARD
 
 
@@ -73,9 +74,13 @@ whoami
 ip -br addr
 ping -c 4 github.com
 
+Installer les outils nécessaires (Git, Ansible, serveur SSH) :
+sudo apt update
+sudo apt install -y git ansible openssh-server
+
 
 Récupérer le dépôt dans la machine virtuelle :
-git clone git@github.com:kossibihaho/5G-REEFERGUARD.git
+git clone https://github.com/kossibihaho/5G-REEFERGUARD.git
 cd 5G-REEFERGUARD
 
 

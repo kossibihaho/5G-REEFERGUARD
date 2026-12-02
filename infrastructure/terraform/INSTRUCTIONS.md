@@ -364,12 +364,10 @@ utiliser des noms distincts et des états Terraform séparés.
 
 ## 5.3. Protection de la VM
 
-La configuration utilise `prevent_destroy` afin de protéger la
-ressource Terraform contre une destruction accidentelle.
-
-Elle utilise également `ignore_changes` sur `triggers_replace`.
-Les modifications des paramètres ne provoquent donc pas
-automatiquement une recréation de la VM.
+La ressource Terraform utilise `ignore_changes = all`. Les modifications
+des paramètres ne provoquent donc pas la recréation de la VM, et un
+`terraform destroy` ne supprime pas la VM VirtualBox : la suppression
+se fait avec VirtualBox ou `VBoxManage`.
 
 ## 5.4. En cas d'erreur
 
@@ -382,8 +380,13 @@ Avant de relancer Terraform :
 5. Vérifier l'espace disque disponible.
 6. Vérifier la connexion Internet.
 
-Si le script signale qu'une VM a déjà été enregistrée,
-vérifier son état dans VirtualBox avant toute nouvelle tentative.
+En cas d'échec, le script supprime automatiquement la VM partielle.
+Si le message demande une suppression manuelle :
+
+    VBoxManage controlvm "REEFERGUARD-VM01" poweroff
+    VBoxManage unregistervm "REEFERGUARD-VM01" --delete
+
+Relancer ensuite `terraform apply` (Terraform recrée la ressource en échec).
 
 Ne pas supprimer manuellement la VM ou le fichier d'état Terraform
 sans avoir vérifié la situation.

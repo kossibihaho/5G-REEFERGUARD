@@ -27,3 +27,4 @@ images/*.iso
 
 # Sauvegardes locales de scripts et configurations
 *.before-*
+images/*.part

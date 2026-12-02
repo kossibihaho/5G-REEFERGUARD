@@ -93,15 +93,15 @@ Se placer dans le répertoire principal du projet :
 
 ### 5.1 Vérifier la syntaxe
 
-    ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+    ansible-playbook -i infrastructure/ansible/inventory.ini infrastructure/ansible/site.yml --syntax-check
 
 Résultat attendu :
 
-    playbook: ansible/site.yml
+    playbook: infrastructure/ansible/site.yml
 
 ### 5.2 Vérifier la connexion locale
 
-    ansible -i ansible/inventory.ini local -m ping
+    ansible -i infrastructure/ansible/inventory.ini local -m ping
 
 Résultat attendu :
 
@@ -112,7 +112,7 @@ Résultat attendu :
 
 ### 5.3 Exécuter le playbook
 
-    ansible-playbook -i ansible/inventory.ini ansible/site.yml --ask-become-pass
+    ansible-playbook -i infrastructure/ansible/inventory.ini infrastructure/ansible/site.yml --ask-become-pass
 
 Saisir le mot de passe sudo lorsque cela est demandé.
 
@@ -172,7 +172,7 @@ Vérifier que le compte possède les droits sudo :
 
 Exécuter :
 
-    ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+    ansible-playbook -i infrastructure/ansible/inventory.ini infrastructure/ansible/site.yml --syntax-check
 
 ### Vérifier l'état de Docker
 
@@ -188,7 +188,7 @@ Exécuter :
 
 ### Afficher les détails d'une exécution
 
-    ansible-playbook -i ansible/inventory.ini ansible/site.yml -vv
+    ansible-playbook -i infrastructure/ansible/inventory.ini infrastructure/ansible/site.yml -vv
 
 ## 8. Architecture cible du projet
 
