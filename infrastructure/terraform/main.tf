@@ -49,8 +49,7 @@ variable "ubuntu_iso_url" {
 
 resource "terraform_data" "reeferguard_vm" {
   lifecycle {
-    prevent_destroy = true
-    ignore_changes  = all
+    ignore_changes = all
   }
 
   input = {
