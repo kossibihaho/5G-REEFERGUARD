@@ -91,8 +91,17 @@ Toutes ces commandes doivent être reconnues.
 
 Si `VBoxManage` n'est pas reconnu, vérifier que le dossier
 d'installation de VirtualBox est présent dans le PATH Windows :
+ls "/c/Program Files/Oracle/VirtualBox/VBoxManage.exe"
 
-`C:\Program Files\Oracle\VirtualBox`
+Si le fichier existe, VirtualBox est installé, mais son dossier n'est pas dans le PATH
+Ajouter VirtualBox au PATH de Git Bash
+export PATH="$PATH:/c/Program Files/Oracle/VirtualBox"
+
+VBoxManage --version 
+
+Rendre la modification permanente
+echo 'export PATH="$PATH:/c/Program Files/Oracle/VirtualBox"' >> ~/.bashrc
+source ~/.bashrc
 
 ## 3.3. Cloner le dépôt GitHub
 
