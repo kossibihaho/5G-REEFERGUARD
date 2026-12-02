@@ -1,28 +1,24 @@
 # 5G-REEFERGUARD
 
-## Présentation
+## 1. Présentation du projet
 
-5G-REEFERGUARD est un projet de déploiement et d'évaluation
-d'un réseau 5G privé Standalone (SA), entièrement virtualisé,
-inspiré des besoins d'un terminal portuaire frigorifique.
+**5G-REEFERGUARD** est un projet de déploiement et d'évaluation d'un réseau 5G privé Standalone (SA), entièrement virtualisé, inspiré des besoins d'un terminal portuaire frigorifique.
 
-Le projet étudie la coexistence de deux services :
+Le projet porte sur la coexistence de deux types de services :
 
-- **MIoT** : supervision de conteneurs frigorifiques simulés
-  à travers des capteurs connectés.
-- **eMBB** : transmission de flux vidéo pour la supervision
-  des zones de stockage et de manutention.
+- **MIoT** : supervision de conteneurs frigorifiques simulés à travers des capteurs connectés.
+- **eMBB** : transmission de flux vidéo pour la surveillance des zones de stockage et de manutention.
 
-## Objectifs
+## 2. Objectifs
 
 - Déployer un cœur 5G SA avec Open5GS.
-- Émuler le réseau d'accès et les terminaux avec UERANSIM.
-- Mettre en place des services IoT et vidéo.
-- Orchestrer les applications avec Kubernetes et Minikube.
-- Étudier la différenciation des services.
-- Mesurer et comparer les performances QoS.
+- Simuler le réseau d'accès et les terminaux avec UERANSIM.
+- Développer une application de supervision IoT.
+- Mettre en place la transmission de flux vidéo.
+- Utiliser Kubernetes et Minikube pour l'orchestration des applications.
+- Superviser les services et évaluer leurs performances QoS.
 
-## Architecture technique
+## 3. Technologies utilisées
 
 | Composant | Technologies |
 |---|---|
@@ -30,41 +26,65 @@ Le projet étudie la coexistence de deux services :
 | Conteneurisation | Docker |
 | Orchestration | Kubernetes, Minikube |
 | Cœur 5G | Open5GS |
-| Accès 5G simulé | UERANSIM |
+| Réseau d'accès simulé | UERANSIM |
 | Communication IoT | Mosquitto MQTT |
 | Backend | Python, FastAPI |
 | Base de données | PostgreSQL |
 | Vidéo | FFmpeg |
-| Monitoring | Prometheus, Grafana |
+| Supervision | Prometheus, Grafana |
 | Tests réseau | iPerf3, Linux Traffic Control |
 | Versionnement | Git, GitHub |
 
-## Structure du dépôt
+## 4. Organisation du dépôt
 
-- `docs/` : documentation et architecture.
-- `infrastructure/` : Terraform et Ansible.
-- `5g-network/` : configurations Open5GS et UERANSIM.
-- `applications/` : services IoT, backend et vidéo.
-- `kubernetes/` : manifestes Kubernetes.
-- `monitoring/` : configurations Prometheus et Grafana.
-- `experiments/` : scripts, résultats et rapports de tests.
+```text
+5G-REEFERGUARD/
+├── 5g-network/       # Open5GS et UERANSIM
+├── applications/     # Applications IoT et vidéo
+├── docs/             # Documentation du projet
+├── experiments/      # Tests et résultats
+├── infrastructure/   # Terraform et Ansible
+├── kubernetes/       # Fichiers de déploiement
+├── monitoring/       # Prometheus et Grafana
+├── repartition_des_taches/
+├── CONTRIBUTING.md
+└── README.md
+```
 
-## Scénarios expérimentaux
+## 5. Scénarios expérimentaux
 
 | Scénario | Description |
 |---|---|
 | E1 | Trafic IoT uniquement |
 | E2 | Trafic vidéo uniquement |
-| E3 | Coexistence IoT et vidéo sans différenciation |
+| E3 | Coexistence du trafic IoT et vidéo |
 | E4 | Coexistence avec différenciation des services |
 
-## Environnement
+Les expériences permettront d'observer l'évolution des performances selon le nombre de terminaux IoT et de flux vidéo.
 
-Le projet est réalisé dans un laboratoire virtualisé.
-Les résultats obtenus représentent les limites et les performances
-de cet environnement de simulation ; ils ne constituent pas
-une mesure d'un réseau 5G physique.
+## 6. Organisation du travail
 
-## Collaboration
+Les tâches sont réparties entre les membres du groupe.
 
-Consulter [CONTRIBUTING.md](CONTRIBUTING.md) avant toute contribution.
+- Partie 1 : Infrastructure initiale — déjà réalisée.
+- Partie 2 : Déploiement du cœur 5G avec Open5GS.
+- Partie 3 : Simulation du réseau RAN avec UERANSIM.
+- Partie 4 : Application MIoT et supervision des conteneurs.
+- Partie 5 : Transmission des flux vidéo eMBB.
+- Partie 6 : Intégration, Kubernetes, supervision et évaluation QoS.
+
+Consulter le dossier [`repartition_des_taches/`](repartition_des_taches/) pour les détails de chaque partie.
+
+## 7. Guides du projet
+
+- [Guide de contribution](CONTRIBUTING.md)
+- [Guide de l'infrastructure](infrastructure/GUIDE_INFRASTRUCTURE.md)
+- [Répartition des tâches](repartition_des_taches/)
+
+## 8. Environnement du projet
+
+Le projet est réalisé dans un laboratoire virtualisé. Les résultats obtenus représentent les performances de cet environnement de simulation et ne constituent pas des mesures effectuées sur un réseau 5G physique.
+
+## 9. Collaboration
+
+Avant de contribuer au projet, chaque membre doit consulter le fichier [CONTRIBUTING.md](CONTRIBUTING.md) et respecter les règles communes de travail avec Git et GitHub.
