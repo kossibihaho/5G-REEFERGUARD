@@ -1,4 +1,4 @@
-# Guide principal — Infrastructure 5G-REEFERGUARD
+# Guide principal : Infrastructure 5G-REEFERGUARD
 
 ## 1. Objectif
 
@@ -22,7 +22,7 @@ infrastructure/
     ├── site.yml
     └── GUIDE_CONFIGURATION.md
 
-3. Étape 1 — Préparer l'environnement
+3. Étape 1 : Préparer l'environnement
 Avant de commencer, vérifier la disponibilité des outils suivants.
 Sur la machine hôte
 - VirtualBox
@@ -33,7 +33,8 @@ Sur la machine virtuelle
 - Une connexion Internet fonctionnelle
 - Les ressources nécessaires au projet
 Vérifier que la machine hôte et la machine virtuelle sont opérationnelles avant de poursuivre.
-4. Étape 2 — Récupérer le dépôt GitHub
+
+4. Étape 2 : Récupérer le dépôt GitHub
 Sur la machine hôte, récupérer le dépôt :
 git clone git@github.com:kossibihaho/5G-REEFERGUARD.git
 cd 5G-REEFERGUARD
@@ -43,9 +44,9 @@ Vérifier :
 git status
 git branch
 
-
 Cette copie sera utilisée pour les opérations Terraform.
-5. Étape 3 — Créer la machine virtuelle avec Terraform
+
+5. Étape 3 : Créer la machine virtuelle avec Terraform
 Objectif : créer la machine virtuelle Ubuntu qui accueillera l'environnement du projet.
 
 Les fichiers Terraform se trouvent dans :
@@ -55,7 +56,6 @@ infrastructure/terraform/
 Consulter impérativement le guide détaillé avant toute opération :
 
 Guide de création de la machine virtuelle avec Terraform
-
 Le guide explique comment :
 1. Préparer Terraform.
 2. Initialiser le projet.
@@ -88,7 +88,7 @@ Vérifier la présence des fichiers Ansible :
 ls infrastructure/ansible/
 
 
-7. Étape 5 — Configurer Ubuntu avec Ansible
+7. Étape 5 : Configurer Ubuntu avec Ansible
 Objectif : automatiser l'installation et la configuration des outils nécessaires au projet.
 
 Les fichiers Ansible sont situés dans :
@@ -102,7 +102,6 @@ infrastructure/ansible/site.yml
 Avant de lancer les opérations, consulter le guide détaillé :
 
 Guide de configuration de la machine virtuelle avec Ansible
-
 Ce guide présente :
 1. La vérification de l'installation d'Ansible.
 2. La configuration de l'inventaire.
@@ -111,7 +110,8 @@ Ce guide présente :
 5. L'exécution du playbook.
 6. La vérification des installations.
 Ne pas modifier le playbook sans prévenir les autres membres de l'équipe.
-8. Étape 6 — Vérifier l'environnement installé
+
+8. Étape 6 : Vérifier l'environnement installé
 Après l'exécution du playbook Ansible, vérifier les outils installés.
 Docker et Docker Compose
 docker --version
@@ -139,9 +139,9 @@ free -h
 df -h
 nproc
 
-
 En cas d'erreur, identifier et corriger le problème avant de continuer.
-9. Étape 7 — Déployer les composants du projet
+
+9. Étape 7 : Déployer les composants du projet
 Une fois l'environnement de base opérationnel, poursuivre avec les composants fonctionnels de 5G-REEFERGUARD.
 
 Ordre général de réalisation :
