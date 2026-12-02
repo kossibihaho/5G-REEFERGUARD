@@ -28,11 +28,13 @@ Les essais devront notamment permettre de tester 1, 2 et 4 flux, ou davantage se
 - Vérifier la connectivité avec le réseau simulé.
 - Collaborer avec le membre 3 pour l'accès au réseau.
 - Documenter les paramètres réseau.
+- Définir le récepteur vidéo et le faire passer par l'interface de l'UE avec la partie 3.
+- Définir la méthode de mesure des pertes (iPerf3 UDP en complément de FFmpeg).
 - Vérifier la coexistence avec le trafic MIoT.
 
 ### 2.4. Mesures eMBB
 - Mesurer le débit utilisé par les flux.
-- Observer les pertes de paquets.
+- Observer les pertes de paquets avec la méthode définie en 2.3.
 - Observer les interruptions.
 - Comparer les résultats selon le nombre de flux.
 - Observer l'effet de la coexistence avec le trafic MIoT.
@@ -62,6 +64,7 @@ Préparer au minimum :
 - Scénarios de tests eMBB.
 - Mesures de débit et de pertes.
 - Résultats des tests de coexistence MIoT/eMBB.
+- Description du récepteur vidéo et de la méthode de mesure des pertes.
 
 ## 5. Critères de validation
 
