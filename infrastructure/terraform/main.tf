@@ -50,21 +50,12 @@ variable "ubuntu_iso_url" {
 resource "terraform_data" "reeferguard_vm" {
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [triggers_replace]
+    ignore_changes  = all
   }
 
   input = {
     vm_name = var.vm_name
   }
-
-  triggers_replace = [
-    var.vm_name,
-    var.vm_cpus,
-    var.vm_memory,
-    var.vm_disk,
-    var.vm_username,
-    var.ubuntu_iso_url
-  ]
 
   provisioner "local-exec" {
     quiet       = true
@@ -82,7 +73,6 @@ resource "terraform_data" "reeferguard_vm" {
       UBUNTU_ISO_URL = var.ubuntu_iso_url
     }
   }
-
 }
 
 output "vm_name" {
