@@ -31,8 +31,10 @@ trap cleanup EXIT
 
 
 
-ISO_DIR="./images"
-ISO_FILE="$(cd "$ISO_DIR" && pwd)/ubuntu-24.04.5-live-server-amd64.iso"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ISO_DIR="$SCRIPT_DIR/images"
+mkdir -p "$ISO_DIR"
+ISO_FILE="$ISO_DIR/ubuntu-24.04.5-live-server-amd64.iso"
 
 # Detecter le systeme et VirtualBox
 OS_TYPE="$(uname -s)"
