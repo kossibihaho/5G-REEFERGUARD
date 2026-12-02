@@ -52,27 +52,27 @@ L'orchestration Kubernetes concerne principalement les services applicatifs et d
 - Augmenter progressivement le nombre d'UE UERANSIM enregistrés.
 - Reporter le maximum validé, distinct du nombre d'agents applicatifs.
 
-**Expérience E1 — Capacité MIoT**
+**Expérience E1 : Capacité MIoT**
 
 - Tester 10, 25, 50 et 100 agents.
 - Mesurer les messages reçus par seconde.
 - Mesurer le taux de livraison.
 - Observer les ressources consommées.
 
-**Expérience E2 — Charge eMBB**
+**Expérience E2 : Charge eMBB**
 
 - Tester 1, 2 et 4 flux vidéo ou davantage selon les ressources.
 - Mesurer le débit utilisé.
 - Observer les pertes de paquets.
 - Observer la stabilité des flux.
 
-**Expérience E3 — Coexistence**
+**Expérience E3 : Coexistence**
 
 - Faire fonctionner simultanément les agents MIoT et les flux vidéo.
 - Observer l'effet du trafic vidéo sur la réception des messages.
 - Observer l'effet du trafic MIoT sur les flux vidéo.
 
-**Expérience E4 — Comparaison des politiques de trafic**
+**Expérience E4 : Comparaison des politiques de trafic**
 
 - Comparer des conditions de trafic partagé et différencié.
 - Comparer trois configurations avec la même charge : trafic partagé, différenciation logique (slices/DNN) et règles Linux `tc` (préparées par la partie 3).
