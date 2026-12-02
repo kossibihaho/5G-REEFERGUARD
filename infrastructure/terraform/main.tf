@@ -41,6 +41,12 @@ variable "vm_username" {
 
 
 
+variable "vm_password" {
+  description = "Mot de passe du compte Ubuntu"
+  type        = string
+  sensitive   = true
+}
+
 variable "ubuntu_iso_url" {
   description = "URL officielle de l'ISO Ubuntu Server"
   type        = string
@@ -70,6 +76,7 @@ resource "terraform_data" "reeferguard_vm" {
       VM_USERNAME    = var.vm_username
       VM_HOSTNAME    = var.vm_hostname
       UBUNTU_ISO_URL = var.ubuntu_iso_url
+      TF_VAR_vm_password = var.vm_password
     }
   }
 }
