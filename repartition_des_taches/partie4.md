@@ -18,6 +18,7 @@ Chaque agent doit transmettre les informations suivantes :
 - État de l'unité de réfrigération.
 - État de la porte : ouverte ou fermée.
 - Horodatage de la mesure.
+- Numéro de séquence croissant par agent et identifiant unique de message (nécessaires au calcul du taux de livraison et à la détection des doublons).
 
 Le format des données doit être identique pour tous les agents.
 
@@ -35,6 +36,9 @@ Les essais devront permettre de tester progressivement 10, 25, 50 et 100 agents.
 ### 2.3. Communication MQTT
 
 - Utiliser Eclipse Mosquitto comme broker MQTT.
+- Configurer Mosquitto pour accepter les connexions depuis le réseau des UE (écoute non limitée à localhost, identifiants fictifs de laboratoire).
+- Choisir et documenter le niveau de QoS MQTT utilisé.
+- Valider avec la partie 6 l'emplacement du broker et de PostgreSQL (VM ou Kubernetes).
 - Définir une convention commune pour les topics.
 - Définir le format des messages.
 - Configurer les clients MQTT.
@@ -56,6 +60,7 @@ Toute modification doit être communiquée au membre 6.
 - Permettre la consultation des données par conteneur.
 - Mettre en place des règles de détection des dépassements de seuil.
 - Générer des alertes selon les règles définies.
+- Générer une alerte lorsqu'un conteneur cesse d'émettre au-delà d'un délai configurable.
 
 ### 2.5. Tests MIoT
 
@@ -63,6 +68,7 @@ Toute modification doit être communiquée au membre 6.
 - Vérifier la cohérence des données stockées.
 - Mesurer le nombre de messages reçus par seconde.
 - Mesurer le taux de livraison.
+- Calculer le taux de livraison à partir des numéros de séquence, en tenant compte des doublons et des délais d'attente.
 - Tester plusieurs nombres d'agents.
 - Identifier les pertes de messages et les éventuelles saturations.
 
@@ -74,6 +80,7 @@ Toute modification doit être communiquée au membre 6.
 - Utiliser PostgreSQL pour le stockage.
 - Maintenir un format de données commun.
 - Distinguer le nombre d'agents applicatifs du nombre d'UE enregistrés sur le réseau 5G.
+- Faire passer le trafic des agents par l'interface de l'UE (`uesimtun0`) avec la partie 3.
 - Définir et documenter les seuils de température et d'humidité avec l'équipe.
 
 ## 4. Livrables attendus
@@ -86,6 +93,7 @@ Toute modification doit être communiquée au membre 6.
 - Base PostgreSQL structurée.
 - Système d'alertes.
 - Résultats des tests MIoT.
+- Règle d'alerte « terminal silencieux » et son paramètre de délai.
 
 ## 5. Critères de validation
 
