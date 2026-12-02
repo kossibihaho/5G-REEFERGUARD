@@ -66,7 +66,7 @@ Les expériences permettront d'observer l'évolution des performances selon le n
 
 Les tâches sont réparties entre les membres du groupe.
 
-- Partie 1 : Infrastructure initiale — déjà réalisée.
+- Partie 1 : Infrastructure initiale (déjà réalisée).
 - Partie 2 : Déploiement du cœur 5G avec Open5GS.
 - Partie 3 : Simulation du réseau RAN avec UERANSIM.
 - Partie 4 : Application MIoT et supervision des conteneurs.
