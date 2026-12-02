@@ -13,7 +13,9 @@ cleanup() {
     if (( rc != 0 )); then
         echo "ERREUR : echec du script (code ${rc})." >&2
         if (( VM_CREATED == 1 )); then
-            echo "ATTENTION : une VM a ete enregistree. Verifie son etat dans VirtualBox avant toute nouvelle tentative." >&2
+            echo "Nettoyage de la VM partielle..." >&2
+            "$VBOXMANAGE" controlvm "$VM_NAME" poweroff >/dev/null 2>&1 || true
+            "$VBOXMANAGE" unregistervm "$VM_NAME" --delete >/dev/null 2>&1 || echo "ATTENTION : suppression manuelle necessaire : VBoxManage unregistervm \"$VM_NAME\" --delete" >&2
         fi
     fi
     exit "$rc"
@@ -34,7 +36,7 @@ trap cleanup EXIT
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ISO_DIR="$SCRIPT_DIR/images"
 mkdir -p "$ISO_DIR"
-ISO_FILE="$ISO_DIR/ubuntu-24.04.5-live-server-amd64.iso"
+ISO_FILE="$ISO_DIR/$(basename "$UBUNTU_ISO_URL")"
 
 # Detecter le systeme et VirtualBox
 OS_TYPE="$(uname -s)"
@@ -97,11 +99,11 @@ fi
 # Telecharger Ubuntu si necessaire
 if [ ! -f "$ISO_FILE" ]; then
     echo "Telechargement de Ubuntu Server 24.04.5..."
-    curl -fL --retry 3 "$UBUNTU_ISO_URL" -o "$ISO_FILE"
+    curl -fL --retry 3 "$UBUNTU_ISO_URL" -o "$ISO_FILE.part" && mv "$ISO_FILE.part" "$ISO_FILE"
 fi
 
 echo "Verification de l'image ISO..."
-EXPECTED_SHA="97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8"
+EXPECTED_SHA="${UBUNTU_ISO_SHA256:-97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8}"
 ACTUAL_SHA=$(sha256sum "$ISO_FILE" | awk '{print $1}')
 
 if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
@@ -138,6 +140,7 @@ mkdir -p "$VM_DIR"
     --graphicscontroller vmsvga \
     --accelerate-3d off \
     --nic1 nat \
+    --natpf1 "ssh,tcp,,2222,,22" \
     --boot1 dvd \
     --boot2 disk \
     --boot3 none \
@@ -199,7 +202,7 @@ echo "Preparation de l'installation Ubuntu..."
     --time-zone="Africa/Casablanca" \
     --post-install-command="echo XKBMODEL=pc105 > /etc/default/keyboard && echo XKBLAYOUT=fr >> /etc/default/keyboard" \
     --no-install-additions \
-    --start-vm=gui
+    --start-vm="${VM_START_TYPE:-gui}"
 
 echo "======================================"
 echo "Installation Ubuntu lancee."

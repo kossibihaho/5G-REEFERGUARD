@@ -7,6 +7,8 @@
 
   vars:
     timezone: Africa/Casablanca
+    docker_user: "{{ lookup('env', 'SUDO_USER') | default(lookup('env', 'USER'), true) }}"
+    kube_minor: "v1.34"
 
     system_packages:
       - git
@@ -24,6 +26,7 @@
       - software-properties-common
       - build-essential
       - pkg-config
+      - openssh-server
 
     network_packages:
       - iproute2
@@ -59,25 +62,30 @@
 
     - name: Mettre à jour le cache APT
       ansible.builtin.apt:
+        lock_timeout: 300
         update_cache: true
         cache_valid_time: 3600
 
     - name: Mettre à niveau les paquets Ubuntu
       ansible.builtin.apt:
-        upgrade: dist
+        lock_timeout: 300
+        upgrade: "no"
 
     - name: Installer les outils système
       ansible.builtin.apt:
+        lock_timeout: 300
         name: "{{ system_packages }}"
         state: present
 
     - name: Installer les outils réseau
       ansible.builtin.apt:
+        lock_timeout: 300
         name: "{{ network_packages }}"
         state: present
 
     - name: Installer Python et ses dépendances
       ansible.builtin.apt:
+        lock_timeout: 300
         name: "{{ python_packages }}"
         state: present
 
@@ -127,6 +135,7 @@
 
     - name: Installer Docker Engine et Docker Compose
       ansible.builtin.apt:
+        lock_timeout: 300
         update_cache: true
         name:
           - docker-ce
@@ -142,9 +151,9 @@
         enabled: true
         state: started
 
-    - name: Ajouter l'utilisateur reeferguard au groupe Docker
+    - name: Ajouter l'utilisateur courant au groupe Docker
       ansible.builtin.user:
-        name: reeferguard
+        name: "{{ docker_user }}"
         groups: docker
         append: true
 
@@ -160,7 +169,7 @@
 
     - name: Télécharger la clé du dépôt Kubernetes
       ansible.builtin.get_url:
-        url: https://pkgs.k8s.io/core:/stable:/v1.34/deb/Release.key
+        url: "https://pkgs.k8s.io/core:/stable:/{{ kube_minor }}/deb/Release.key"
         dest: /tmp/kubernetes-release.key
         mode: '0644'
 
@@ -172,12 +181,13 @@
 
     - name: Ajouter le dépôt Kubernetes
       ansible.builtin.apt_repository:
-        repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.34/deb/ /"
+        repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{ kube_minor }}/deb/ /"
         filename: kubernetes
         state: present
 
     - name: Installer kubectl
       ansible.builtin.apt:
+        lock_timeout: 300
         update_cache: true
         name: kubectl
         state: present
@@ -198,6 +208,7 @@
 
     - name: Installer les outils vidéo et les services applicatifs
       ansible.builtin.apt:
+        lock_timeout: 300
         name: "{{ application_packages }}"
         state: present
 
