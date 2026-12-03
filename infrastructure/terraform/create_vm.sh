@@ -31,6 +31,7 @@ trap cleanup EXIT
 : "${VM_HOSTNAME:?VM_HOSTNAME manquant}"
 [[ "$VM_HOSTNAME" == *.* ]] || { echo "ERREUR : le nom d'hote doit contenir un domaine (ex : reeferguard-vm01.localdomain)." >&2; exit 1; }
 : "${UBUNTU_ISO_URL:?UBUNTU_ISO_URL manquant}"
+: "${TF_VAR_vm_password:?Mot de passe vide ou non fourni (variable TF_VAR_vm_password)}"
 
 
 

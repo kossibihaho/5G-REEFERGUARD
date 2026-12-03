@@ -48,6 +48,11 @@ variable "vm_password" {
   description = "Mot de passe du compte Ubuntu"
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = length(var.vm_password) > 0
+    error_message = "Le mot de passe est vide. Lancer unset TF_VAR_vm_password pour que Terraform le demande, ou le saisir sans le laisser vide."
+  }
 }
 
 variable "ubuntu_iso_url" {
