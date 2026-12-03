@@ -39,8 +39,6 @@ variable "vm_username" {
   default     = "reeferguard"
 }
 
-
-
 variable "vm_password" {
   description = "Mot de passe du compte Ubuntu"
   type        = string
@@ -64,7 +62,7 @@ resource "terraform_data" "reeferguard_vm" {
 
   provisioner "local-exec" {
     quiet       = true
-    command     = "bash ./create_vm.sh"
+    command     = "set -o pipefail; bash ./create_vm.sh 2>&1 | tee create_vm.log"
     interpreter = ["bash", "-c"]
     working_dir = path.module
 
