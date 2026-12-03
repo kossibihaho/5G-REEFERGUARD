@@ -30,7 +30,12 @@ variable "vm_disk" {
 variable "vm_hostname" {
   description = "Nom d hote Ubuntu"
   type        = string
-  default     = "reeferguard-vm01"
+  default     = "reeferguard-vm01.localdomain"
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+([.][a-z0-9-]+)+$", var.vm_hostname))
+    error_message = "Le nom d'hôte doit contenir un domaine, par exemple reeferguard-vm01.localdomain."
+  }
 }
 
 variable "vm_username" {
