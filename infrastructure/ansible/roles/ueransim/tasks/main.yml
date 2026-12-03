@@ -1,0 +1,41 @@
+---
+- name: Installer les dépendances de compilation d'UERANSIM
+  ansible.builtin.apt:
+    lock_timeout: 300
+    update_cache: true
+    cache_valid_time: 3600
+    name:
+      - make
+      - cmake
+      - gcc
+      - g++
+      - libsctp-dev
+      - lksctp-tools
+      - iproute2
+      - git
+    state: present
+
+- name: Récupérer UERANSIM à la version figée ({{ ueransim_version }})
+  ansible.builtin.git:
+    repo: "{{ ueransim_repo }}"
+    dest: "{{ ueransim_dir }}"
+    version: "{{ ueransim_commit }}"
+
+- name: Compiler UERANSIM
+  ansible.builtin.command:
+    cmd: "make -j{{ ansible_processor_vcpus }}"
+    chdir: "{{ ueransim_dir }}"
+    creates: "{{ ueransim_dir }}/build/nr-gnb"
+  tags: build
+
+- name: Vérifier la présence et les droits d'exécution des binaires
+  ansible.builtin.stat:
+    path: "{{ ueransim_dir }}/build/{{ item }}"
+  loop:
+    - nr-gnb
+    - nr-ue
+    - nr-cli
+    - nr-binder
+  register: ueransim_bins
+  failed_when: not ueransim_bins.stat.exists or not ueransim_bins.stat.executable
+  tags: build
