@@ -30,7 +30,12 @@ variable "vm_disk" {
 variable "vm_hostname" {
   description = "Nom d hote Ubuntu"
   type        = string
-  default     = "reeferguard-vm01"
+  default     = "reeferguard-vm01.localdomain"
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+([.][a-z0-9-]+)+$", var.vm_hostname))
+    error_message = "Le nom d'hôte doit contenir un domaine, par exemple reeferguard-vm01.localdomain."
+  }
 }
 
 variable "vm_username" {
@@ -39,12 +44,15 @@ variable "vm_username" {
   default     = "reeferguard"
 }
 
-
-
 variable "vm_password" {
   description = "Mot de passe du compte Ubuntu"
   type        = string
   sensitive   = true
+
+  validation {
+    condition     = length(var.vm_password) > 0
+    error_message = "Le mot de passe est vide. Lancer unset TF_VAR_vm_password pour que Terraform le demande, ou le saisir sans le laisser vide."
+  }
 }
 
 variable "ubuntu_iso_url" {
@@ -64,7 +72,7 @@ resource "terraform_data" "reeferguard_vm" {
 
   provisioner "local-exec" {
     quiet       = true
-    command     = "bash ./create_vm.sh"
+    command     = "set -o pipefail; bash ./create_vm.sh 2>&1 | tee create_vm.log"
     interpreter = ["bash", "-c"]
     working_dir = path.module
 
