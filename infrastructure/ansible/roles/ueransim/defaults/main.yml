@@ -1,0 +1,6 @@
+---
+# Version figée d'UERANSIM (validée par compilation sur Ubuntu 24.04)
+ueransim_repo: https://github.com/aligungr/UERANSIM
+ueransim_version: v3.2.7
+ueransim_commit: 1d1e154f869260b5e98f6905827b1bd9b8663afc
+ueransim_dir: /opt/UERANSIM

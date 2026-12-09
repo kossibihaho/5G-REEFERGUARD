@@ -1,0 +1,6 @@
+---
+- name: Installation d'UERANSIM
+  hosts: local
+  become: true
+  roles:
+    - ueransim
