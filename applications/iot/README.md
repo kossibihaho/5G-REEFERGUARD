@@ -66,7 +66,7 @@ Base `reeferguard` sur PostgreSQL 16, deux tables :
 ## 5. Règles d'alerte
 
 | Règle | Seuil |
-|---|---|---|
+|---|---|
 | Température trop haute | > -15 °C |
 | Humidité trop haute | > 90 % |
 | Terminal silencieux | aucun message depuis 60 s |
