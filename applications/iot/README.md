@@ -65,12 +65,12 @@ Base `reeferguard` sur PostgreSQL 16, deux tables :
 
 ## 5. Règles d'alerte
 
-| Règle | Seuil | Statut |
+| Règle | Seuil |
 |---|---|---|
-| Température trop haute | > -15 °C | (à valider) |
-| Humidité trop haute | > 90 % | (à valider) |
-| Terminal silencieux | aucun message depuis 60 s | (à valider) |
-| Porte ouverte | enregistrée dans `measurements` (`door_open`), pas d'alerte | — |
+| Température trop haute | > -15 °C |
+| Humidité trop haute | > 90 % |
+| Terminal silencieux | aucun message depuis 60 s |
+| Porte ouverte | enregistrée dans `measurements` (`door_open`), pas d'alerte |
 
 Les seuils sont des paramètres (`TEMP_MAX`, `HUM_MAX` dans `subscriber.py`, `--silence-seconds` en ligne de commande).
 
