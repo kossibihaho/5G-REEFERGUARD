@@ -47,7 +47,7 @@ L'orchestration Kubernetes concerne principalement les services applicatifs et d
 
 ### 2.4. Plan d'évaluation QoS
 
-**Expérience E0 — Enregistrement massif d'UE (exécutée par la partie 3)**
+**Expérience E0 : Enregistrement massif d'UE (exécutée par la partie 3)**
 
 - Augmenter progressivement le nombre d'UE UERANSIM enregistrés.
 - Reporter le maximum validé, distinct du nombre d'agents applicatifs.
