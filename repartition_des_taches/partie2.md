@@ -47,7 +47,7 @@ Cette partie doit fournir un cœur 5G opérationnel auquel la simulation RAN et 
 - Maintenir une configuration cohérente avec UERANSIM.
 - Documenter le PLMN, les identifiants et les paramètres réseau.
 - Éviter les conflits de ports et de sous-réseaux avec les autres services.
-- Ne pas modifier les paramètres communs sans concertation avec le membre responsable de la partie 3.
+- Ne pas modifier les paramètres communs sans concertation avec Kossi.
 
 ## 4. Livrables attendus
 
@@ -56,7 +56,7 @@ Cette partie doit fournir un cœur 5G opérationnel auquel la simulation RAN et 
 - Profils des abonnés de test.
 - Documentation d'installation et de configuration.
 - Résultats des premières vérifications.
-- Liste des paramètres à communiquer au membre 3.
+- Liste des paramètres à communiquer à Kossi.
 - Configuration des slices (SST, DNN, sous-réseaux) et liste des abonnés par slice.
 - Rôle Ansible d'installation d'Open5GS.
 
