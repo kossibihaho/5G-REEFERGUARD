@@ -53,6 +53,8 @@
       - mosquitto-clients
       - postgresql
       - postgresql-contrib
+      - python3-paho-mqtt
+      - python3-psycopg2
 
   tasks:
 
@@ -223,6 +225,16 @@
         name: postgresql
         enabled: true
         state: started
+
+    - name: Créer l'environnement virtuel IoT
+      ansible.builtin.command:
+        cmd: python3 -m venv /home/{{ docker_user }}/venv-iot
+        creates: /home/{{ docker_user }}/venv-iot/bin/pip
+
+    - name: Installer FastAPI, Uvicorn et psycopg2 dans l'environnement IoT
+      ansible.builtin.command:
+        cmd: /home/{{ docker_user }}/venv-iot/bin/pip install fastapi uvicorn psycopg2-binary paho-mqtt
+      changed_when: false
 
     # --------------------------------------------------
     # 6. VERIFICATION DES INSTALLATIONS
