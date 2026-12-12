@@ -29,3 +29,6 @@ override.tf.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Essai E0 : sorties brutes regenerables avec run_e0.sh
+experiments/E0/runs/
