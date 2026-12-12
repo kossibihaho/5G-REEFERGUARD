@@ -13,6 +13,8 @@
 #   LIVE=1          encodage en direct au lieu des vidéos préparées
 #   LOCAL=1         test des scripts sur 127.0.0.1, SANS 5G (résultats non valables)
 #
+# Prérequis : ran-start.sh start (partie 3), ./build_receiver.sh, sudo -v
+#
 # Chaque répétition comporte deux phases successives :
 #   A. les flux vidéo FFmpeg + le récepteur (débit, pertes estimées, interruptions)
 #   B. iPerf3 UDP au même débit cumulé (pertes et gigue de référence)
@@ -28,10 +30,8 @@ case "$SC" in
 esac
 [[ "$SC" == "coex" && -z "${MIOT_CMD:-}" ]] && die "coex : définir MIOT_CMD (commande qui lance les agents MIoT)"
 
-if [[ "$LOCAL" != "1" ]]; then
-  ip netns list | grep -qw "$RX_NS" || die "netns $RX_NS absent : sudo -E ./setup_network.sh up"
-  sudo -n true 2>/dev/null || die "sudo sans mot de passe requis (ou lancer : sudo -v avant)"
-fi
+require_5g
+UE_IP="$(ue_ip)"
 
 KBPS=$(total_kbps "$N")
 IPERF_RATE="$(( KBPS * 11 / 10 ))K"     # + ~10 % d'en-têtes MPEG-TS (muxrate)
@@ -43,7 +43,7 @@ mkdir -p "$OUT"
 {
   echo "scenario=$SC"; echo "tag=${TAG:-}"; echo "nb_flux=$N"; echo "duree_s=$DUR"; echo "repetitions=$REPS"
   echo "debit_video_kbps=$KBPS"; echo "debit_iperf=$IPERF_RATE"; echo "mode_local=$LOCAL"; echo "live=${LIVE:-0}"
-  echo "ue_if=$UE_IF"; echo "ue_ip=$UE_IP"; echo "rx_ip=$RX_IP"; echo "gap_ms=$GAP_MS"
+  echo "ue_ns=$UE_NS"; echo "ue_ip=$UE_IP"; echo "rx_ip=$RX_IP"; echo "dn_net=$DN_NET"; echo "gap_ms=$GAP_MS"
   echo "date=$(date -Is)"; echo "hote=$(hostname)"; echo "noyau=$(uname -r)"; echo "cpus=$(nproc)"
   echo "commit=$(git -C "$VIDEO_DIR" rev-parse --short HEAD 2>/dev/null || echo inconnu)"
   echo "miot_cmd=${MIOT_CMD:-}"
@@ -68,15 +68,14 @@ for r in $(seq 1 "$REPS"); do
 
   # Phase A : vidéo
   "$SCRIPTS/cpu_monitor.sh" "$R/cpu_video.csv" & cpu_pid=$!
-  in_rx_ns python3 "$VIDEO_DIR/receiver.py" --bind "$RX_IP" --streams "$(streams_spec "$N")" \
+  rx_run "$R" --streams "$(streams_spec "$N")" \
       --metrics-port "$METRICS_PORT" --gap-ms "$GAP_MS" --duration $((DUR + 4)) \
-      --csv "$R/receiver.csv" --summary "$R/receiver_summary.json" >"$R/receiver.log" 2>&1 &
+      --csv /out/receiver.csv --summary /out/receiver_summary.json >"$R/receiver.log" 2>&1 &
   rx_pid=$!
-  sleep 2
+  sleep 3
   "$SCRIPTS/stream.sh" "$N" "$DUR" "$R" || true
   wait "$rx_pid" || log "le récepteur a échoué : voir $R/receiver.log"
   kill "$cpu_pid" 2>/dev/null; wait "$cpu_pid" 2>/dev/null || true
-  [[ "$LOCAL" != "1" ]] && sudo chown "$(id -u):$(id -g)" "$R"/receiver* 2>/dev/null || true
   sleep 3
 
   # Phase B : iPerf3 UDP au même débit

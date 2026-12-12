@@ -5,7 +5,7 @@
 #   LIVE=1 : encode en direct (charge CPU élevée) au lieu d'envoyer les vidéos préparées.
 #
 # Transport : MPEG-TS sur UDP, 7 paquets TS par datagramme (1316 octets).
-# L'émission est liée à l'adresse de l'UE (localaddr), donc routée vers uesimtun0.
+# FFmpeg tourne dans l'espace de noms ue-embb : sa seule route sort par uesimtun0.
 source "$(dirname "$0")/common.sh"
 
 N="${1:?Usage : $0 N DUREE_S [DOSSIER_LOGS]}"
@@ -18,7 +18,6 @@ pids=()
 trap 'kill "${pids[@]}" 2>/dev/null || true' INT TERM
 while IFS=, read -r id zone desc res fps kbps codec port; do
   url="udp://$RX_IP:$port?pkt_size=1316"
-  [[ "$LOCAL" != "1" ]] && url="$url&localaddr=$UE_IP"
   if [[ "$LIVE" == "1" ]]; then
     gop=$((fps * 2))
     input=(-re -f lavfi -i "testsrc2=size=$res:rate=$fps")
@@ -33,7 +32,7 @@ while IFS=, read -r id zone desc res fps kbps codec port; do
     codec_args=(-c copy)
   fi
   log "Flux $id ($zone, $res, ${kbps} kbit/s) -> $RX_IP:$port"
-  ffmpeg -nostdin -hide_banner -loglevel warning "${input[@]}" -t "$DUR" "${codec_args[@]}" \
+  in_ue ffmpeg -nostdin -hide_banner -loglevel warning "${input[@]}" -t "$DUR" "${codec_args[@]}" \
          -f mpegts "$url" >"$LOGS/ffmpeg_$id.log" 2>&1 &
   pids+=($!)
 done < <(cameras "$N")
