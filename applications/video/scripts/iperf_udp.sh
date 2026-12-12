@@ -10,11 +10,11 @@ RATE="${1:?Usage : $0 DEBIT DUREE_S [FICHIER_JSON]}"
 DUR="${2:?Usage : $0 DEBIT DUREE_S [FICHIER_JSON]}"
 OUT="${3:-/tmp/iperf_udp.json}"
 
-in_rx_ns iperf3 -s -1 -B "$RX_IP" -p "$IPERF_PORT" >/dev/null 2>&1 &
+rx_exec iperf3 -s -1 -p "$IPERF_PORT" >/dev/null 2>&1 &
 spid=$!
-sleep 1
-log "iPerf3 UDP $RATE pendant ${DUR}s : $UE_IP -> $RX_IP:$IPERF_PORT"
-iperf3 -c "$RX_IP" -B "$UE_IP" -p "$IPERF_PORT" -u -b "$RATE" -l 1316 -t "$DUR" \
+sleep 2
+log "iPerf3 UDP $RATE pendant ${DUR}s : $UE_NS -> $RX_IP:$IPERF_PORT"
+in_ue iperf3 -c "$RX_IP" -p "$IPERF_PORT" -u -b "$RATE" -l 1316 -t "$DUR" \
        --get-server-output -J >"$OUT" || log "iperf3 a échoué (voir $OUT)"
 wait "$spid" 2>/dev/null || true
 python3 - "$OUT" <<'PY'

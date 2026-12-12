@@ -1,20 +1,21 @@
 # Partie 5 : cas d'usage eMBB, vidéosurveillance du terminal
 
-> Statut : première version des scripts, testée **sans 5G** (mode `LOCAL=1`).
-> Reste à faire : l'essai sur la VM avec Open5GS + UERANSIM (parties 2 et 3).
+> Statut : scripts testés **sans 5G** : en local (`LOCAL=1`), puis avec le récepteur Docker
+> et un faux UE dans un espace de noms. Reste à faire : l'essai sur la VM avec Open5GS + UERANSIM.
 
 Ce dossier simule les caméras de surveillance du terminal portuaire frigorifique.
 Les caméras sont des terminaux eMBB : elles envoient leur vidéo **vers le réseau**
 (sens montant) à travers l'UE UERANSIM `ue-embb` (slice SST 1, DNN `internet`).
+Le chemin réseau suit le plan de la partie 3 (`docs/adressage-routage.md`).
 
 ## 1. Fichiers
 
 | Fichier | Rôle |
 |---|---|
 | `config/cameras.csv` | Les 8 caméras : zone, résolution, images/s, débit cible, codec, port UDP. |
-| `config/network.env` | Paramètres réseau (UE, UPF, récepteur, ports). Surchargeables par variable d'environnement. |
+| `config/network.env` | Paramètres réseau (espace de noms de l'UE, réseau `dn-5g`, récepteur, ports). Surchargeables par variable d'environnement. |
+| `Dockerfile`, `scripts/build_receiver.sh` | Image du récepteur (`receiver.py` + serveur iPerf3). |
 | `scripts/prepare_videos.sh` | Encode une fois les vidéos de test (H.264 à débit constant, MPEG-TS). |
-| `scripts/setup_network.sh` | Crée le chemin UE → gNB → UPF → récepteur (netns `video-rx`). |
 | `scripts/check_path.sh` | Vérifie que le trafic passe bien par le tunnel GTP-U (sinon les mesures ne valent rien). |
 | `receiver.py` | Récepteur vidéo : débit, pertes estimées, interruptions, `/metrics` Prometheus. |
 | `scripts/stream.sh` | Lance N flux FFmpeg depuis l'UE eMBB. |
@@ -48,55 +49,54 @@ distinguer les limites de la VM de celles du réseau. `LIVE=1` force l'encodage 
 ## 3. Chemin réseau
 
 ```
- VM unique
- ┌──────────────────────────────────────────────────────────────────────────┐
- │ ffmpeg (localaddr=10.45.0.3)                                             │
- │    │  règle ip : from 10.45.0.3 to 10.200.0.0/24 iif lo -> table 145     │
- │    ▼                                                                      │
- │ uesimtun0 ─► nr-ue ─► nr-gnb ══ GTP-U (UDP 2152) ══► UPF ─► ogstun       │
- │                                                              │ routage   │
- │                                        netns video-rx        ▼           │
- │                                ┌──────────────────────┐  vrx-host        │
- │                                │ receiver.py 10.200.0.2│◄─ 10.200.0.1    │
- │                                │ iperf3 -s, :8080      │                 │
- │                                └──────────────────────┘                  │
- └──────────────────────────────────────────────────────────────────────────┘
+ VM reeferguard-vm01
+   espace de noms ue-embb                     réseau Docker dn-5g (172.30.0.0/24)
+   ffmpeg / iperf3 -c                         conteneur video-rx 172.30.0.20
+        │ route par défaut                    receiver.py (UDP 5001-5008, :8080)
+        ▼                                     iperf3 -s (5201)
+   uesimtun0 10.45.0.x                               ▲
+        │ nr-ue ── br-ran ── nr-gnb                   │ routage du noyau
+        ▼                                             │
+        ══ GTP-U (UDP 2152) ══► UPF ─► ogstun 10.45.0.1
 ```
 
-Pourquoi un espace de noms réseau ? Tout tourne sur une seule VM. Si le récepteur écoutait
-sur une adresse de la VM (par exemple 10.45.0.1), le noyau livrerait les paquets directement
-par la boucle locale, sans passer par la 5G. `check_path.sh` le vérifie en comptant les
-paquets GTP-U pendant un ping.
+- Les émetteurs (FFmpeg, client iPerf3) tournent dans l'espace de noms `ue-embb` créé par
+  la partie 3 (`ran-start.sh`) : leur seule route sort par `uesimtun0`, donc par la 5G.
+- Le récepteur est un conteneur sur le réseau de données `dn-5g`, à côté du courtier MQTT.
+  C'est aussi là que la partie 3 place le goulot `tc` de l'essai E4 (sortie du pont `dn-5g`).
+- L'adresse de l'UE (10.45.0.x) change à chaque lancement : les scripts la lisent dans
+  l'espace de noms, elle n'est jamais codée en dur.
+- `check_path.sh` compte les paquets GTP-U pendant un ping : sans eux, le trafic contourne la 5G.
 
-Le retour (accusés TCP d'iPerf3) revient directement à la VM : **seul le sens montant est
-mesuré**, ce qui correspond au trafic d'une caméra.
+Seul le **sens montant** (caméra vers réseau) est mesuré, ce qui correspond au trafic d'une caméra.
 
 ## 4. Mode d'emploi
 
-Prérequis : Open5GS démarré (partie 2), gNB et UE `ue-embb` démarrés (partie 3),
-`uesimtun0` présent. FFmpeg et iPerf3 sont installés par Ansible.
+Prérequis : Open5GS démarré (partie 2), RAN démarré avec
+`sudo 5g-network/ueransim/ran-start.sh start` (partie 3), réseau Docker `dn-5g` créé par
+`ran.yml`. FFmpeg, iPerf3 et tcpdump sont installés par Ansible (`site.yml`).
 
 ```bash
 cd applications/video/scripts
 ./prepare_videos.sh 60                 # une seule fois
-sudo -E ./setup_network.sh up          # chemin vidéo
-sudo -E ./check_path.sh                # doit afficher "OK"
-sudo -v                                # le récepteur tourne dans le netns (sudo)
+./build_receiver.sh                    # une seule fois (image Docker du récepteur)
+sudo -v                                # les émetteurs tournent dans l'espace de noms (sudo)
+./check_path.sh                        # doit afficher "OK"
 
 ./run_scenario.sh s1 60 3              # 1 flux, 60 s, 3 répétitions
 ./run_scenario.sh s2 60 3
 ./run_scenario.sh s4 60 3
 ./run_scenario.sh s8 60 3              # si la VM le permet
-MIOT_CMD="cd ../../iot && ./run_agents.sh 20 1 70" ./run_scenario.sh coex 60 3
+MIOT_CMD="..." ./run_scenario.sh coex 60 3
 
 ./summarize.py ../results/*            # tableau comparatif
-sudo -E ./setup_network.sh down        # nettoyage
 ```
 
 Pour tester les scripts sans réseau 5G : `LOCAL=1 ./run_scenario.sh s4 30 1`
 (tout passe par 127.0.0.1 ; ces résultats ne sont **pas** des mesures 5G).
 
-Pour l'expérience E4 (partie 6), on ajoute une étiquette : `TAG=partage`, `TAG=slice`, `TAG=tc`.
+Pour l'expérience E4 (partie 6), on applique d'abord la configuration `tc` de la partie 3
+(`5g-network/qos/tc-e4.sh`), puis on ajoute une étiquette : `TAG=A`, `TAG=B`, `TAG=C`.
 
 ## 5. Méthode de mesure
 
@@ -132,18 +132,15 @@ Les résultats retenus pour le rapport seront copiés dans `experiments/results/
 `video_rx_bitrate_kbps`, `video_rx_bytes_total`, `video_cc_errors_total`,
 `video_ts_lost_estimated_total`, `video_interruptions_total`,
 `video_interruption_seconds_total`, `video_max_gap_seconds`, `video_last_packet_age_seconds`,
-avec les labels `camera` et `port`. Pendant un essai, l'adresse est `10.200.0.2:8080`
-(dans le netns) ; la cible `video:8080` du fichier Prometheus est à adapter avec la partie 6.
+avec les labels `camera` et `port`. Pendant un essai, l'adresse est `172.30.0.20:8080`
+sur `dn-5g` ; la cible `video:8080` du fichier Prometheus est à confirmer avec la partie 6.
 
 ## 8. Hypothèses à valider avec l'équipe
 
-- **Partie 3** : l'UE eMBB a l'adresse 10.45.0.3 sur `uesimtun0` (le script la lit
-  automatiquement sur l'interface). `setup_network.sh` ajoute une règle de routage, un netns
-  et quelques réglages `sysctl`/`iptables` sur la VM : à valider avant usage commun.
-- **Partie 2** : l'UPF route le sous-réseau 10.45.0.0/16 par `ogstun` (configuration
-  Open5GS par défaut). Le sous-réseau du récepteur, 10.200.0.0/24, ne doit pas être déjà utilisé.
+- **Partie 3** : l'adresse 172.30.0.20 du récepteur sur `dn-5g` (172.30.0.10 est le courtier MQTT).
 - **Partie 4** : la commande exacte pour lancer les agents MIoT pendant le scénario `coex`
-  (broker, identifiants). Les pertes MIoT sont mesurées côté partie 4 (`subscriber.py`).
+  (dans `ue-miot`, ou dans `ue-embb` pour la configuration A de l'essai E4). Les pertes MIoT
+  sont mesurées côté partie 4 (`subscriber.py`).
 - **Partie 6** : le port 8080 et le nom de la cible Prometheus.
 - Les débits des caméras sont des ordres de grandeur pour des caméras IP H.264,
   pas des valeurs imposées par un cahier des charges.
