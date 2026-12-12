@@ -4,15 +4,7 @@
     lock_timeout: 300
     update_cache: true
     cache_valid_time: 3600
-    name:
-      - make
-      - cmake
-      - gcc
-      - g++
-      - libsctp-dev
-      - lksctp-tools
-      - iproute2
-      - git
+    name: "{{ ueransim_build_deps + ueransim_tools }}"
     state: present
 
 - name: Récupérer UERANSIM à la version figée ({{ ueransim_version }})
