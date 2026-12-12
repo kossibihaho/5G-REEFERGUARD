@@ -1,0 +1,11 @@
+# id,zone,description,resolution,fps,bitrate_kbps,codec,port
+# Profils vidéo du scénario de vidéosurveillance (partie 5, slice eMBB SST 1).
+# Les débits sont des valeurs de référence pour des caméras IP H.264 (hypothèse à valider en équipe).
+cam1,stockage,Allées de conteneurs frigorifiques (zone reefer),1280x720,25,2000,h264,5001
+cam2,manutention,Quai et portique de chargement,1920x1080,25,4000,h264,5002
+cam3,circulation,Portail d'entrée et circulation des camions,1280x720,25,2500,h264,5003
+cam4,intervention,Interventions techniques autour des conteneurs,854x480,15,1000,h264,5004
+cam5,stockage,Allées de conteneurs (zone 2),1280x720,25,2000,h264,5005
+cam6,manutention,Quai 2,1920x1080,25,4000,h264,5006
+cam7,circulation,Parking et sortie,1280x720,25,2500,h264,5007
+cam8,intervention,Atelier de maintenance des groupes froids,854x480,15,1000,h264,5008
