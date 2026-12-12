@@ -1,0 +1,9 @@
+---
+# Réseau de données Docker puis réseau d'accès simulé (UERANSIM).
+# Ordre conseillé : site.yml (socle), open5gs.yml (cœur 5G), puis ran.yml.
+- name: Réseau de données et RAN simulé
+  hosts: local
+  become: true
+  roles:
+    - dn5g
+    - ueransim

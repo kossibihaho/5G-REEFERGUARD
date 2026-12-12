@@ -1,0 +1,2 @@
+[ 8722.528751] nr-gnb[13125]: segfault at 7faee29135c1 ip 00005d08a17accc8 sp 00007fa9337fdd60 error 4 in nr-gnb[5d08a176a000+1cc000] likely on CPU 1 (core 1, socket 0)
+[13121.408300] nr-gnb[35344]: segfault at 782400000008 ip 0000636b76c0fcc8 sp 00007824717f8d60 error 4 in nr-gnb[636b76bcd000+1cc000] likely on CPU 3 (core 3, socket 0)
