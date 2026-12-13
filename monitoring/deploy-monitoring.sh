@@ -44,11 +44,12 @@ kubectl create configmap grafana-dashboard-provider \
   -n "$NAMESPACE" \
   --dry-run=client -o yaml | kubectl apply -f -
 
+
 # Infrastructure dashboard
 kubectl create configmap grafana-dashboards \
   --from-file=infrastructure.json=monitoring/grafana/dashboards/infrastructure.json \
   -n "$NAMESPACE" \
-  --dry-run=client -o yaml | kubectl apply -f -
+  --dry-run=client -o yaml | kubectl apply --server-side -f -
 
 # Step 5: Deploy applications
 echo "[5/7] Deploying Prometheus and Grafana..."
