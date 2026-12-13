@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -28,10 +29,24 @@ kubectl create configmap prometheus-config \
   -n "$NAMESPACE" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-# Step 4: Create Grafana ConfigMap
+# Step 4: Create Grafana ConfigMaps
 echo "[4/7] Configuring Grafana..."
+
+# Prometheus datasource
 kubectl create configmap grafana-datasource \
   --from-file=datasource.yaml=monitoring/grafana/datasource.yaml \
+  -n "$NAMESPACE" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# Dashboard provider
+kubectl create configmap grafana-dashboard-provider \
+  --from-file=dashboard-provider.yaml=monitoring/grafana/dashboard-provider.yaml \
+  -n "$NAMESPACE" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# Infrastructure dashboard
+kubectl create configmap grafana-dashboards \
+  --from-file=infrastructure.json=monitoring/grafana/dashboards/infrastructure.json \
   -n "$NAMESPACE" \
   --dry-run=client -o yaml | kubectl apply -f -
 
@@ -61,7 +76,7 @@ echo "Monitoring deployment completed!"
 echo "========================================"
 
 echo "Prometheus access:"
-echo "kubectl port-forward svc/prometheus 9090:9090 -n $NAMESPACE"
+echo "kubectl port-forward --address 0.0.0.0 svc/prometheus 9090:9090 -n $NAMESPACE"
 
 echo "Grafana access:"
-echo "kubectl port-forward svc/grafana 3000:3000 -n $NAMESPACE"
+echo "kubectl port-forward --address 0.0.0.0 svc/grafana 3000:3000 -n $NAMESPACE"
