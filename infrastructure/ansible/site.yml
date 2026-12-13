@@ -5,6 +5,8 @@
   connection: local
   become: true
   gather_facts: true
+  gather_subset:
+    - min
 
   vars:
     timezone: Africa/Casablanca
