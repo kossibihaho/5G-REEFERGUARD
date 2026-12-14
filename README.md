@@ -22,24 +22,8 @@ frigorifique. Le projet étudie la coexistence de deux familles de services sur 
 - Superviser les services et évaluer leur qualité de service (Prometheus, Grafana, iPerf3, `tc`).
 
 ## 3. Architecture
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/77721bc1-9062-408b-b1a3-fe8ebbdecf62" />
 
-```text
- VM Ubuntu 24.04 (VirtualBox)
-
-  espace de noms ue-embb             espace de noms ue-miot
-  caméras (FFmpeg)                   capteurs (agents MQTT)
-  UE SST 1 ── uesimtun0              UE SST 3 ── uesimtun0
-        └────────── pont br-ran ──────────┘        lien radio simulé
-                        │
-                 gNodeB (UERANSIM)
-                        │  NGAP / GTP-U
-                 Cœur 5G Open5GS (AMF, SMF, UPF, NSSF…)
-                 ├── ogstun   10.45.0.0/16 (eMBB)
-                 └── ogstun2  10.46.0.0/16 (MIoT)
-                        │
-                 réseau de données Docker dn-5g (172.30.0.0/24)
-                 récepteur vidéo, courtier MQTT
-```
 
 | Réseau | Plage | Rôle |
 |---|---|---|
@@ -90,30 +74,19 @@ sudo 5g-network/ueransim/ran-start.sh start
 applications/video/scripts/check_path.sh        # attendu : « OK : ... paquets GTP-U vus »
 ```
 
-## 6. État d'avancement (14/12/2026)
+## 6. Scénarios expérimentaux
 
-| Partie | Domaine | État |
-|---|---|---|
-| 1 | Infrastructure (Terraform, Ansible) | ✅ Terminée. Journaux Ansible versionnés, playbooks idempotents |
-| 2 | Cœur 5G Open5GS | ✅ Opérationnel. Rôle Ansible à compléter (`ogstun2`, routage IPv4, abonnés) |
-| 3 | RAN UERANSIM | ✅ Terminée. Mesures de la campagne prévues en semaine 4 |
-| 4 | MIoT (agents, MQTT, API) | 🟡 Code fonctionnel en local. Configuration du courtier et de PostgreSQL, essai via la 5G à faire |
-| 5 | eMBB (vidéo) | 🟡 Scripts prêts, scénario `s1` validé à travers la 5G. Campagne à faire |
-| 6 | Intégration et QoS | 🟡 Supervision de l'infrastructure en place. Applications sur Kubernetes et essais E1 à E4 à faire |
-
-## 7. Scénarios expérimentaux
-
-| Essai | Description | État |
-|---|---|---|
-| E0 | Enregistrement massif d'UE | ✅ 198 UE sur 200 enregistrés |
-| E1 | Trafic IoT seul (10 à 100 agents) | ⏳ |
-| E2 | Trafic vidéo seul (1, 2, 4 et 8 flux) | ⏳ |
-| E3 | Coexistence IoT et vidéo | ⏳ |
-| E4 | Coexistence avec différenciation des services (tranches et `tc`) | ⏳ Règles `tc` validées sur la chaîne 5G |
+| Essai | Description |
+|---|---|
+| E0 | Enregistrement massif d'UE |
+| E1 | Trafic IoT seul (10 à 100 agents) |
+| E2 | Trafic vidéo seul (1, 2, 4 et 8 flux) |
+| E3 | Coexistence IoT et vidéo |
+| E4 | Coexistence avec différenciation des services (tranches et `tc`) |
 
 Les résultats sont rangés dans [`experiments/`](experiments/).
 
-## 8. Organisation du dépôt
+## 7. Organisation du dépôt
 
 ```text
 5G-REEFERGUARD/
@@ -129,7 +102,7 @@ Les résultats sont rangés dans [`experiments/`](experiments/).
 └── README.md
 ```
 
-## 9. Documentation
+## 8. Documentation
 
 | Document | Contenu |
 |---|---|
@@ -142,13 +115,13 @@ Les résultats sont rangés dans [`experiments/`](experiments/).
 | [`applications/iot/README.md`](applications/iot/README.md) | Partie 4 : agents MQTT, backend et API |
 | [`repartition_des_taches/`](repartition_des_taches/) | Objectifs, livrables et critères de chaque partie |
 
-## 10. Portée des résultats
+## 9. Portée des résultats
 
 Le projet est réalisé dans un laboratoire virtualisé. UERANSIM ne simule ni la propagation radio ni le
 partage des ressources radio : les résultats décrivent le comportement de la pile logicielle sur la VM, et
 non celui d'un réseau 5G physique. Les tranches (S-NSSAI) ne réservent aucune ressource. La différenciation
 mesurée dans l'essai E4 repose sur les règles Linux `tc`, documentées séparément du slicing 3GPP.
 
-## 11. Collaboration
+## 10. Collaboration
 
 Avant de contribuer, chaque membre lit [`CONTRIBUTING.md`](CONTRIBUTING.md) et en respecte les règles communes.
