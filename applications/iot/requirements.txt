@@ -2,3 +2,4 @@ paho-mqtt>=1.6
 psycopg2-binary
 fastapi
 uvicorn
+prometheus-client

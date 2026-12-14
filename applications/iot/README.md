@@ -2,7 +2,7 @@
 
 Ce dossier contient les agents IoT simulés, le backend de supervision et l'API de consultation.
 
-> Statut : implémentation terminée
+> Statut : implémentation terminée, tests réalisés en local. Les seuils marqués **(à valider)** doivent être confirmés avec l'équipe ; le membre 6 doit être informé des choix de format, de topic et de QoS.
 
 ## 1. Fichiers
 
@@ -12,7 +12,7 @@ Ce dossier contient les agents IoT simulés, le backend de supervision et l'API 
 | `run_agents.sh` | Lance plusieurs agents en parallèle pour les tests de charge. |
 | `subscriber.py` | Backend : reçoit les mesures, les enregistre, génère les alertes et détecte les terminaux silencieux. |
 | `api.py` | API FastAPI de consultation (conteneurs, mesures, alertes). |
-| `requirements.txt` | Dépendance Python des agents (`paho-mqtt`). |
+| `requirements.txt` | Dépendances Python (`paho-mqtt`, `psycopg2-binary`, `fastapi`, `uvicorn`, `prometheus-client`). |
 
 Le mot de passe MQTT et le mot de passe PostgreSQL sont des **identifiants de laboratoire**. Ils ne sont jamais publiés dans le dépôt : ils sont passés en paramètre à l'exécution.
 
@@ -65,12 +65,12 @@ Base `reeferguard` sur PostgreSQL 16, deux tables :
 
 ## 5. Règles d'alerte
 
-| Règle | Seuil |
-|---|---|
-| Température trop haute | > -15 °C |
-| Humidité trop haute | > 90 % |
-| Terminal silencieux | aucun message depuis 60 s |
-| Porte ouverte | enregistrée dans `measurements` (`door_open`), pas d'alerte |
+| Règle | Seuil | Statut |
+|---|---|---|
+| Température trop haute | > -15 °C | (à valider) |
+| Humidité trop haute | > 90 % | (à valider) |
+| Terminal silencieux | aucun message depuis 60 s | (à valider) |
+| Porte ouverte | enregistrée dans `measurements` (`door_open`), pas d'alerte | — |
 
 Les seuils sont des paramètres (`TEMP_MAX`, `HUM_MAX` dans `subscriber.py`, `--silence-seconds` en ligne de commande).
 
@@ -102,10 +102,46 @@ Pour plusieurs agents : `./run_agents.sh 25 2 30`.
 | `GET /containers` | Conteneurs connus, nombre de messages et dernier envoi. |
 | `GET /containers/{container_id}/measurements?limit=20` | Dernières mesures d'un conteneur. |
 | `GET /alerts?limit=50` | Dernières alertes, toutes ou filtrées par `container_id`. |
+| `GET /metrics` | Métriques au format Prometheus (voir ci-dessous). |
 
 Documentation interactive : `http://localhost:8000/docs`.
 
-## 8. Tests réalisés (localhost, 30 messages par agent, 1 message toutes les 2 s)
+### Métriques Prometheus (`/metrics`)
+
+| Métrique | Description |
+|---|---|
+| `reeferguard_agents_actifs` | Agents ayant envoyé un message dans les 60 dernières secondes. |
+| `reeferguard_messages_recus_total` | Nombre total de messages enregistrés. |
+| `reeferguard_messages_envoyes_total` | Somme, par agent, du plus grand numéro de séquence stocké. |
+| `reeferguard_messages_par_seconde` | Messages reçus sur les 60 dernières secondes, divisés par 60. |
+| `reeferguard_taux_livraison` | Messages reçus / messages envoyés, entre 0 et 1 (× 100 pour un %). |
+| `reeferguard_alertes_total{alert_type}` | Nombre d'alertes par type. |
+
+## 8. Tests réalisés
+
+### 8.1 Tests de charge, débit de 20 messages par seconde et par agent
+
+Machine : VM Ubuntu, 6 processeurs. Chaque agent envoie 200 messages (intervalle 0,05 s), chaque test utilise de nouveaux identifiants.
+
+| Agents | Messages envoyés | Messages enregistrés | Taux de livraison | Remarque |
+|---|---|---|---|---|
+| 50 | 10 000 | 9 938 | 99,4 % | |
+| 75 | 15 000 | 15 000 | 100 % | |
+| 90 | 18 000 | 3 148 | 17 % | Charge de la VM très élevée (35), résultat non fiable, à refaire |
+| 100 (avant correction) | 20 000 | 12 636 | 63 % | Un commit par message, Mosquitto jette des messages |
+| 100 (session non persistante) | 20 000 | 12 433 | 62 % | Déconnexion du backend pendant le test |
+| **100 (après correction)** | **20 000** | **20 000** | **100 %** | Écriture par lots, session persistante, file Mosquitto agrandie |
+
+Corrections apportées au backend après le test de Joel :
+- un message invalide est ignoré (pas de blocage, pas de fausse alerte « terminal silencieux ») ;
+- réabonnement à chaque connexion ;
+- écriture par lots (un seul `INSERT` par lot) ;
+- session persistante (`clean_session=False`) pour que Mosquitto garde les messages pendant une coupure ;
+- file de Mosquitto (`max_queued_messages 100000`).
+
+Le point de saturation n'a pas été atteint à 100 agents après correction : il se situe au-delà sur cette machine. Le résultat à 90 agents est à refaire.
+
+### 8.2 Premiers tests (localhost, 30 messages par agent, 1 message toutes les 2 s)
 
 | Agents | Messages envoyés | Messages reçus | Taux de livraison |
 |---|---|---|---|
@@ -114,7 +150,7 @@ Documentation interactive : `http://localhost:8000/docs`.
 | 50 | 1500 | 1500 | 100 % |
 | 100 | 3000 | 3000 | 100 % |
 
-Limite : à ce débit, le système n'est pas saturé. Ces tests ne prennent pas encore en compte le trafic passant par le réseau 5G (`uesimtun0`, partie 3), ni la latence. Pour trouver le point de saturation, il faudra réduire l'intervalle entre les messages ou augmenter le nombre de messages.
+Limite : à ce débit, le système n'est pas saturé. Ces tests ne prennent pas encore en compte le trafic passant par le réseau 5G (`uesimtun0`, partie 3), ni la latence.
 
 Les scénarios de dépassement ont été vérifiés : mesures en mode `--scenario alerte`, alertes `temperature_haute`, `humidite_haute` et `terminal_silencieux` générées et enregistrées dans `alerts`.
 

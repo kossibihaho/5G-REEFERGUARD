@@ -1,31 +1,40 @@
-"""Backend : reçoit les mesures MQTT, les enregistre, génère les alertes
+"""Backend : reçoit les mesures MQTT, les enregistre par lots, génère les alertes
 et détecte les terminaux silencieux."""
 
 import argparse
 import json
+import queue
+import threading
 import time
+from datetime import datetime
 
 import paho.mqtt.client as mqtt
 import psycopg2
+from psycopg2.extras import execute_values
 
+# Seuils (à valider avec l'équipe, voir applications/iot/README.md)
 TEMP_MAX = -15.0
 HUM_MAX = 90.0
 
-INSERT_MEASUREMENT_SQL = """
+# Taille maximale d'un lot et délai avant écriture forcée (secondes)
+BATCH_SIZE = 200
+BATCH_DELAY = 0.5
+
+INSERT_MEASUREMENTS_SQL = """
     INSERT INTO measurements
         (message_id, container_id, agent_id, sequence, measured_at,
          temperature, humidity, reefer_status, door_open)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+    VALUES %s
     ON CONFLICT (message_id) DO NOTHING
+    RETURNING message_id
 """
 
 INSERT_ALERT_SQL = """
     INSERT INTO alerts (message_id, container_id, alert_type, detail)
-    VALUES (%s, %s, %s, %s)
+    VALUES %s
 """
 
-# Conteneurs dont la dernière mesure est plus ancienne que le délai,
-# et pour lesquels aucune alerte « silencieux » n'existe depuis cette dernière mesure
+# Conteneurs silencieux depuis trop longtemps, sans alerte depuis leur dernier envoi
 SILENCE_SQL = """
     SELECT m.container_id, m.last_seen
     FROM (
@@ -41,6 +50,24 @@ SILENCE_SQL = """
           AND a.created_at > m.last_seen
       )
 """
+
+
+def parse_message(payload):
+    """Valide un message et renvoie un dictionnaire prêt pour la base.
+    Lève ValueError si le message est invalide."""
+    data = json.loads(payload)
+    measured_at = datetime.fromisoformat(data["timestamp"].replace("Z", "+00:00"))
+    return {
+        "message_id": str(data["message_id"]),
+        "container_id": str(data["container_id"]),
+        "agent_id": str(data["agent_id"]),
+        "sequence": int(data["sequence"]),
+        "measured_at": measured_at,
+        "temperature": float(data["temperature"]),
+        "humidity": float(data["humidity"]),
+        "reefer_status": str(data["reefer_status"]),
+        "door_open": bool(data["door_open"]),
+    }
 
 
 def check_thresholds(data):
@@ -59,45 +86,90 @@ def check_thresholds(data):
     return alerts
 
 
-def make_on_message(conn):
+def flush(conn, batch):
+    """Écrit un lot de mesures et leurs alertes, en une seule transaction."""
+    try:
+        rows = [(
+            d["message_id"], d["container_id"], d["agent_id"], d["sequence"],
+            d["measured_at"], d["temperature"], d["humidity"],
+            d["reefer_status"], d["door_open"],
+        ) for d in batch]
+        with conn.cursor() as cur:
+            # Un seul INSERT pour tout le lot ; RETURNING donne les lignes vraiment nouvelles
+            inserted = execute_values(cur, INSERT_MEASUREMENTS_SQL, rows, fetch=True)
+            new_ids = {row[0] for row in inserted}
+            alert_rows = []
+            for d in batch:
+                # Alertes seulement pour une mesure nouvelle (pas un doublon)
+                if d["message_id"] in new_ids:
+                    for alert_type, detail in check_thresholds(d):
+                        alert_rows.append((d["message_id"], d["container_id"], alert_type, detail))
+                        print(f"ALERTE {alert_type} : {d['container_id']} – {detail}")
+            if alert_rows:
+                execute_values(cur, INSERT_ALERT_SQL, alert_rows)
+        conn.commit()
+        print(f"lot enregistré : {len(batch)} message(s)")
+    except Exception as err:
+        conn.rollback()
+        print(f"ERREUR écriture du lot ({len(batch)} message(s)) : {err}")
+
+
+def writer_loop(q, stop_event, conn):
+    """Thread qui vide la file et écrit les mesures par lots."""
+    batch = []
+    last_write = time.time()
+    while not stop_event.is_set() or not q.empty() or batch:
+        try:
+            batch.append(q.get(timeout=0.1))
+        except queue.Empty:
+            pass
+        if batch and (len(batch) >= BATCH_SIZE or time.time() - last_write >= BATCH_DELAY):
+            flush(conn, batch)
+            batch = []
+            last_write = time.time()
+
+
+def make_on_message(q):
     def on_message(client, userdata, msg):
         try:
-            data = json.loads(msg.payload)
-            with conn.cursor() as cur:
-                cur.execute(INSERT_MEASUREMENT_SQL, (
-                    data["message_id"], data["container_id"], data["agent_id"],
-                    data["sequence"], data["timestamp"],
-                    data["temperature"], data["humidity"],
-                    data["reefer_status"], data["door_open"],
-                ))
-                # Les alertes ne sont créées que pour une mesure nouvelle (pas un doublon)
-                if cur.rowcount == 1:
-                    for alert_type, detail in check_thresholds(data):
-                        cur.execute(INSERT_ALERT_SQL, (
-                            data["message_id"], data["container_id"], alert_type, detail,
-                        ))
-                        print(f"ALERTE {alert_type} : {data['container_id']} – {detail}")
-            conn.commit()
-            print(f"enregistré : {data['message_id']}")
-        except (ValueError, KeyError) as err:
-            conn.rollback()
-            print(f"message ignoré ({err}) : {msg.payload!r}")
+            q.put(parse_message(msg.payload))
+        except (ValueError, KeyError, TypeError) as err:
+            print(f"message ignoré ({err}) : {msg.payload[:120]!r}")
     return on_message
+
+
+def make_on_connect(topic):
+    def on_connect(client, userdata, flags, rc, *args):
+        # Réabonnement à chaque connexion (après un redémarrage du broker)
+        client.subscribe(topic, qos=1)
+        print("connecté au broker, abonnement à", topic)
+    return on_connect
 
 
 def check_silence(conn, silence_seconds):
     """Crée une alerte pour chaque conteneur silencieux depuis trop longtemps."""
-    with conn.cursor() as cur:
-        cur.execute(SILENCE_SQL, (silence_seconds,))
-        for container_id, last_seen in cur.fetchall():
-            detail = (f"aucun message depuis {last_seen:%H:%M:%S} "
-                      f"(délai {silence_seconds:.0f} s dépassé)")
-            cur.execute(INSERT_ALERT_SQL, (
-                f"silence-{container_id}-{int(time.time())}", container_id,
-                "terminal_silencieux", detail,
-            ))
-            print(f"ALERTE terminal_silencieux : {container_id} – {detail}")
-    conn.commit()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(SILENCE_SQL, (silence_seconds,))
+            for container_id, last_seen in cur.fetchall():
+                detail = (f"aucun message depuis {last_seen:%H:%M:%S} "
+                          f"(délai {silence_seconds:.0f} s dépassé)")
+                cur.execute("INSERT INTO alerts (message_id, container_id, alert_type, detail) VALUES (%s, %s, %s, %s)", (
+                    f"silence-{container_id}-{int(time.time())}", container_id,
+                    "terminal_silencieux", detail,
+                ))
+                print(f"ALERTE terminal_silencieux : {container_id} – {detail}")
+        conn.commit()
+    except Exception as err:
+        conn.rollback()
+        print(f"ERREUR vérification du silence : {err}")
+
+
+def connect_db(args):
+    return psycopg2.connect(
+        host=args.db_host, dbname=args.db_name,
+        user=args.db_user, password=args.db_password,
+    )
 
 
 def main():
@@ -115,21 +187,24 @@ def main():
                         help="fréquence de vérification du silence (secondes)")
     args = parser.parse_args()
 
-    # Deux connexions PostgreSQL : une pour les messages, une pour la vérification
-    conn = psycopg2.connect(
-        host=args.db_host, dbname=args.db_name,
-        user=args.db_user, password=args.db_password,
-    )
-    conn_check = psycopg2.connect(
-        host=args.db_host, dbname=args.db_name,
-        user=args.db_user, password=args.db_password,
-    )
+    topic = "reeferguard/containers/+/telemetry"
+    q = queue.Queue()
+    stop_event = threading.Event()
 
-    client = mqtt.Client(client_id="backend-reeferguard")
+    # Connexion dédiée à l'écriture, une dédiée au silence (chacune utilisée par un seul thread)
+    conn_writer = connect_db(args)
+    conn_check = connect_db(args)
+
+    writer = threading.Thread(target=writer_loop, args=(q, stop_event, conn_writer), daemon=True)
+    writer.start()
+
+    # Session persistante : Mosquitto garde les messages pendant une déconnexion du backend
+    client = mqtt.Client(client_id="backend-reeferguard", clean_session=False)
     client.username_pw_set(args.mqtt_user, args.mqtt_password)
-    client.on_message = make_on_message(conn)
+    client.on_message = make_on_message(q)
+    client.on_connect = make_on_connect(topic)
+    client.reconnect_delay_set(min_delay=1, max_delay=10)
     client.connect(args.mqtt_host, 1883)
-    client.subscribe("reeferguard/containers/+/telemetry", qos=1)
     client.loop_start()
 
     print(f"Backend démarré (silence après {args.silence_seconds:.0f} s). Ctrl+C pour arrêter.")
@@ -142,7 +217,9 @@ def main():
     finally:
         client.loop_stop()
         client.disconnect()
-        conn.close()
+        stop_event.set()
+        writer.join(timeout=5)
+        conn_writer.close()
         conn_check.close()
 
 
