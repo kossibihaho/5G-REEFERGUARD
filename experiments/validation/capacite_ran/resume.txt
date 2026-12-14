@@ -6,3 +6,6 @@ date=2026-12-14T14:46:41+00:00 vcpu=4 ram_mo=7941 ueransim=1d1e154f
 petits paquets 250K (200 o) : 156 paq/s envoyés, pertes 0.00 % ; pertes de lien : 0
 petits paquets 400K (200 o) : 0 paq/s envoyés, pertes 0.00 % ; pertes de lien : 1
 => limite atteinte
+ATTENTION : mesures faites avec VirtualBox en mode NEM (au-dessus de Hyper-V) ; pauses de la VM enregistrees
+par le noyau. Elles ne representent pas la capacite du RAN simule : a refaire apres correction de l hote.
+Le dossier deux_ue_40pps/ contient l essai tc a 300K + 20K (2 UE simultanes) : lien perdu des le mode off.
