@@ -1,7 +1,7 @@
 # Réseau d'accès simulé (UERANSIM)
 
 gNodeB et UE simulés (UERANSIM v3.2.7) connectés au cœur Open5GS de la partie 2.
-Documentation complète de la partie 3 : `docs/partie3-acces-5g.md`.
+Documentation complète de la partie 3 : `docs/Kossi.md`.
 Plan d'adressage : `docs/adressage-routage.md`.
 
 ## Fichiers
@@ -48,4 +48,4 @@ Journaux : `/var/log/reeferguard/` (gnb.log, ue-embb.log, ue-miot.log).
 - Les espaces de noms et le pont ne survivent pas à un redémarrage : relancer `ran-start.sh start`.
 - Nombre d'UE enregistrés mesuré par l'essai E0 (`experiments/E0/`), distinct du nombre d'agents applicatifs.
 - Hôte Windows : VirtualBox doit utiliser VT-x. Si Hyper-V ou la VBS sont actifs (mode NEM), la VM se fige
-  sous charge et tous les UE perdent le lien (voir `docs/partie3-acces-5g.md`, §9).
+  sous charge et tous les UE perdent le lien (voir `docs/Kossi.md`, §9).
