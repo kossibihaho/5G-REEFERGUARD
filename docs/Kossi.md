@@ -159,9 +159,3 @@ Conditions : `RATE=10`, `IOT_RATE=2`, deux UE émettant simultanément (eMBB dan
 | Un UE n'obtient pas de session | abonné absent de la base, ou clé/DNN différents du fichier UE |
 | Ping vers le conteneur : « invalid IP » ou « Temporary failure in name resolution » | le conteneur de test est arrêté : `docker ps -a`, puis `docker start` |
 | Espace de noms résiduel après un incident | `sudo 5g-network/ueransim/ran-start.sh clean`, puis relancer |
-
-## 12. À faire
-
-- Avant la campagne E1 à E4 : monter UERANSIM en v3.4.0 (correctif `3fbcbfc3` des UE bloqués en service limité),
-  puis refaire le chemin 5G, l'essai tc et E0.
-- Lancer les agents MQTT et la vidéo dans les espaces de noms `ue-miot` et `ue-embb` (parties 4 et 5).
