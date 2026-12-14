@@ -143,12 +143,14 @@ d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la cha�
   leur pont ; le réseau `dn-5g` est créé en mode `nat-unprotected` pour cette raison.
   Minikube crée son propre réseau Docker : même blocage probable, à vérifier.
 - Les règles tc ne s'appliquent qu'au sens montant.
-- Capacité du lien radio simulé sur ce banc (VM 4 vCPU, UERANSIM `1d1e154`) : un flux UDP montant de
-  2,5 Mbit/s passe sans perte ; dès 3 Mbit/s, le gNodeB et les deux UE déclarent la perte du lien
-  (`signal lost`, `Radio link failure`), y compris l'UE sans trafic. Le pont `br-ran` reçoit pourtant
-  les données ; processeur peu chargé (fil du gNodeB < 10 %), aucune erreur de tampon UDP, aucun plantage
-  ni événement noyau : cause non établie. Mesures : `experiments/validation/capacite_ran/`.
-  Conséquence : les débits des essais E2 à E4 doivent rester sous ce plafond sur ce banc.
+- Pertes du lien radio simulé sous charge (`signal lost`, `Radio link failure`, sur tous les UE à la fois) :
+  cause identifiée côté hôte. La VM tournait en mode NEM (VirtualBox au-dessus de Hyper-V, journal
+  VirtualBox : `HMR3Init: Attempting fall back to NEM: VT-x is not available` ; VBS active sur l'hôte
+  Windows). Le noyau de la VM a enregistré des pauses (`clocksource: Long readout interval`) de 1,6 s,
+  4,1 s et 333,6 s, la dernière pendant un essai à 20 Mbit/s. UERANSIM déclare le lien perdu après 2 s
+  sans battement, mesurées à l'heure murale : une pause de la VM suffit à couper tous les UE.
+  Les paliers mesurés dans ce mode (`experiments/validation/capacite_ran/`) ne représentent donc pas
+  la capacité du RAN simulé. À refaire après correction de l'hôte (VT-x rendu à VirtualBox).
 
 ## 10. Critères d'acceptation
 
@@ -170,6 +172,7 @@ d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la cha�
 
 ## 12. À faire
 
-- Valider les règles tc sur la chaîne 5G réelle (serveur iperf3 dans un conteneur).
-- Déterminer la cause de la baisse du taux d'enregistrement (E0) : mesure de la charge par fil du gNodeB.
+- Corriger l'hôte (désactiver Hyper-V et la VBS pour que VirtualBox utilise VT-x), puis refaire les paliers
+  de capacité et valider les règles tc sur la chaîne 5G réelle aux débits prévus (RATE=10, IOT_RATE=2).
+- Refaire E0 après correction de l'hôte : ses pertes de lien ont probablement la même cause (pauses de la VM).
 - Lancer les agents MQTT et la vidéo dans les espaces de noms `ue-miot` et `ue-embb` (parties 4 et 5).
