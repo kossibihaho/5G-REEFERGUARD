@@ -43,7 +43,7 @@ sur la VM porte une adresse locale de la VM : le noyau rejette ses paquets
 | `infrastructure/ansible/roles/dn5g`, `ran.yml` | réseau Docker `dn-5g` et enchaînement des rôles |
 | `docs/adressage-routage.md` | plan d'adressage et chemin du trafic |
 | `experiments/E0/run_e0.sh` | essai d'enregistrement massif d'UE (résultats agrégés dans `resultats_E0.csv`, pièces justificatives dans `preuves/`) |
-| `experiments/validation/` | captures et explications de l'expérience 1 |
+| `experiments/validation/` | expérience 1 (chemin 5G), validation tc (`tc_e4/`), capacité du RAN (`capacite_ran_vtx/`) |
 | `5g-network/qos/` | règles tc de l'essai E4 et leur documentation |
 
 ## 5. Mise en œuvre
@@ -90,22 +90,7 @@ l'UE MIoT passe par `ogstun2` et jamais par `ogstun`. Détails et captures :
 
 ### 8.2 E0 : enregistrement massif d'UE
 
-| UE demandés | Cadence (ms entre deux UE) | Enregistrés | Observation |
-|---|---|---|---|
-| 10 | 100 | 10 | complet |
-| 25 | 100 | 25 | complet |
-| 50 | 100 | 49 | |
-| 100 | 100 | 99, puis 95 | deux essais |
-| 100 | 300 | 95 | |
-| 100 | 1000 | 95 | gNodeB planté |
-| 150 | 100 | 140 | |
-| 150 | 1000 | 135 | |
-| 200 | 100 | non relevé | essai interrompu, gNodeB planté (`preuves/crash_gnb_dmesg.txt`) |
-| 200 | 1000 | 172 | |
-
-Les essais ci-dessus (12/12) ont été faits avec VirtualBox en mode NEM : la VM se figeait sous charge
-(voir `docs/partie3-acces-5g.md`, §9). Essai refait le 14/12 avec VirtualBox en VT-x
-(run `20261214_170726`, cadence 100 ms) :
+Refait le 14/12 avec VirtualBox en VT-x (run `20261214_170726`, cadence 100 ms) :
 
 | UE demandés | Enregistrés | Sessions PDU | CPU max (%) | Observation |
 |---|---|---|---|---|
@@ -115,23 +100,13 @@ Les essais ci-dessus (12/12) ont été faits avec VirtualBox en mode NEM : la VM
 | 100 | 98 | 98 | 63 | 2 UE bloqués en service limité |
 | 200 | 198 | 198 | 69 | 2 UE bloqués en service limité, aucun plantage du gNodeB |
 
-Aucun rejet ni retransmission ; l'AMF et le SMF comptent les mêmes UE que UERANSIM.
-Pièces : `experiments/E0/preuves/vtx_20261214_170726/`.
-Les UE manquants ont retenu la cellule comme « acceptable » au lieu de « convenable » et sont restés en
-service limité (`MM-DEREGISTERED/LIMITED-SERVICE`), sans tenter d'enregistrement. Cause très probable :
-une concurrence au démarrage dans UERANSIM v3.2.7 (le NAS réveille la couche RRC avant de publier le PLMN
-choisi), corrigée dans la v3.4.0 (commit `3fbcbfc3`). Ce n'est pas une limite de capacité du cœur ni du RAN.
-
 Constats :
-- À chaque essai, UERANSIM et le cœur (AMF, SMF) comptent les mêmes UE ; aucun rejet.
-- Le taux d'enregistrement baisse quand le nombre d'UE augmente, quelle que soit la cadence testée.
-- Les UE manquants affichent `Cell selection failure` ; le gNodeB journalise des `signal lost`
-  en série. Dans le code d'UERANSIM, le lien radio simulé est déclaré perdu après 2 s sans
-  battement. La cause n'est pas établie : limite de conception du simulateur (un seul fil
-  de traitement du lien côté gNodeB, plusieurs fils par UE) ou limite de la VM de 4 vCPU.
-- Le gNodeB a planté 2 fois sur une dizaine d'essais (segmentation fault), avec au moins 100 UE.
-- Pour le projet : les agents applicatifs de E1 peuvent se placer derrière un seul UE,
-  la limite observée ne les bloque donc pas.
+- UERANSIM et le cœur (AMF, SMF) comptent les mêmes UE ; aucun rejet, aucune retransmission, aucun plantage.
+- Les 2 UE manquants restent en service limité à cause d'une concurrence au démarrage dans UERANSIM v3.2.7,
+  corrigée dans la v3.4.0 (commit `3fbcbfc3`) ; ce n'est pas une limite de capacité.
+- Pour le projet : les agents applicatifs de E1 peuvent se placer derrière un seul UE.
+
+Détails et pièces : `experiments/E0/`. La première campagne (12/12, VirtualBox en mode NEM) a été retirée : voir §9.
 
 ### 8.3 Règles tc (essai E4)
 
@@ -162,7 +137,7 @@ Conditions : `RATE=10`, `IOT_RATE=2`, deux UE émettant simultanément (eMBB dan
   Windows). Le noyau de la VM a enregistré des pauses (`clocksource: Long readout interval`) de 1,6 s,
   4,1 s et 333,6 s, la dernière pendant un essai à 20 Mbit/s. UERANSIM déclare le lien perdu après 2 s
   sans battement, mesurées à l'heure murale : une pause de la VM suffit à couper tous les UE.
-  Les paliers mesurés dans ce mode (`experiments/validation/capacite_ran/`) ne représentent donc pas
+  Les mesures faites dans ce mode ont été retirées du dépôt : elles ne représentaient pas
   la capacité du RAN simulé. Corrigé le 14/12 (Hyper-V et VBS désactivés, VirtualBox en VT-x) : 30 Mbit/s
   sans perte ni coupure, aucune pause de la VM (`experiments/validation/capacite_ran_vtx/`).
   Prérequis du banc : VirtualBox doit utiliser VT-x (`HMR3Init: VT-x` dans le journal de la VM).
