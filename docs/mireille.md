@@ -26,7 +26,7 @@ Logiciels utilisés :
 | UERANSIM | voir la partie 3 | gNodeB et UE simulés |
 
 > **Prérequis du banc** : sur un hôte Windows, VirtualBox doit utiliser VT-x, et non Hyper-V. Sinon, la VM
-> se fige sous charge. Voir `docs/partie3-acces-5g.md`, §9.
+> se fige sous charge. Voir `docs/Kossi.md`, §9.
 
 ---
 
@@ -163,7 +163,7 @@ leur session PDU.
 
 > **Configuration actuelle** : la partie 3 place chaque UE dans son propre espace de noms réseau, relié
 > au gNodeB par le pont `br-ran` (`10.200.0.1`). Le lancement se fait avec
-> `sudo 5g-network/ueransim/ran-start.sh start`. Voir `docs/partie3-acces-5g.md`.
+> `sudo 5g-network/ueransim/ran-start.sh start`. Voir `docs/Kossi.md`.
 
 ---
 

@@ -49,7 +49,7 @@ Aucun rejet ni retransmission ; l'AMF et le SMF comptent les mêmes UE que UERAN
 
 Une première campagne (12/12) avait été faite avec VirtualBox en mode NEM (au-dessus de Hyper-V) : la VM
 se figeait sous charge, d'où des pertes de lien et deux plantages du gNodeB, non reproduits en VT-x.
-Ses résultats ont été retirés du dépôt ; la cause est décrite dans `docs/partie3-acces-5g.md`, §9.
+Ses résultats ont été retirés du dépôt ; la cause est décrite dans `docs/Kossi.md`, §9.
 
 ## Pièces justificatives (`preuves/`)
 
