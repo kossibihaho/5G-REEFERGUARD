@@ -3,10 +3,6 @@
 Ce document décrit comment le cœur de réseau 5G Standalone du projet 5G-REEFERGUARD a été installé,
 configuré et vérifié : MongoDB, Open5GS, les deux tranches réseau (eMBB et MIoT) et les abonnés de test.
 
-> **Mise à jour du 14/12/2026** : lors de l'intégration avec la partie 3, l'interface de la tranche MIoT
-> a été renommée `ogstun2` (au lieu de `ogstun3`) et les fichiers de configuration des UE ont été conservés
-> sous leur nom d'origine. Ces changements sont signalés dans les sections concernées.
-
 ---
 
 ## 1. Environnement de travail
