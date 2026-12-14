@@ -35,7 +35,7 @@ La colonne `run` est l'horodatage du dossier de sortie du script ; ces dossiers 
 | 100 | 1000 | 95 | gNodeB planté |
 | 150 | 100 | 140 | |
 | 150 | 1000 | 135 | |
-| 200 | 100 | 78 | gNodeB planté |
+| 200 | 100 | non relevé | essai interrompu, gNodeB planté (`preuves/crash_gnb_dmesg.txt`) |
 | 200 | 1000 | 172 | |
 
 ## Lecture

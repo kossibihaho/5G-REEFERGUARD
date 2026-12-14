@@ -18,7 +18,11 @@ par leurs sous-reseaux distincts, qui rendent ce tri possible.
     C : slices + tc         meme placement que B                 sudo ./tc-e4.sh prio
     reference               sans goulot                          sudo ./tc-e4.sh off
 
-Parametres : RATE (10 Mbit/s), IOT_RATE (2 Mbit/s), QLEN (100 paquets), IFACE.
+Parametres : RATE (10 Mbit/s), IOT_RATE (2 Mbit/s), QLEN (100 paquets), IFACE, DN_GW (passerelle de dn-5g, 172.30.0.1).
+
+Le trafic emis par la VM elle-meme (source DN_GW : acquittements du backend MQTT, tests)
+est place dans une classe a part (1:30, 1 Gbit/s) : seul le trafic montant des UE subit le goulot.
+Sans cela, en mode prio, les acquittements MQTT du backend tomberaient dans la classe eMBB.
 `./tc-e4.sh status` affiche files, classes, filtres et compteurs (a conserver comme preuve).
 
 ## Test du script avec du trafic reel (paire d'interfaces virtuelles, flux Python)
