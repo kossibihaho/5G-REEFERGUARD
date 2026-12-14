@@ -22,23 +22,8 @@ campagne E1 à E4 et son analyse (partie 6), toute radio réelle.
 
 ## 3. Architecture
 
-    VM reeferguard-vm01
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/2473e088-d0ab-4fa9-951a-ab02b58332e4" />
 
-    espace de noms ue-embb              espace de noms ue-miot
-    nr-ue  SST 1, DNN internet          nr-ue  SST 3, DNN miot
-    uesimtun0  10.45.0.x                uesimtun0  10.46.0.x
-         |                                   |
-         +-------- pont br-ran 10.200.0.1/24 -+      lien radio simulé (UDP)
-                           |
-                   nr-gnb (sur l'hôte)
-                     | NGAP -> AMF 127.0.0.5:38412
-                     | GTP-U
-                    UPF (Open5GS)
-                     |-- ogstun   10.45.0.1/16  (slice eMBB)
-                     |-- ogstun2  10.46.0.1/16  (slice MIoT)
-                           | routage du noyau
-                   pont Docker dn-5g 172.30.0.0/24
-                     conteneurs : courtier MQTT, récepteur vidéo
 
 Chaque UE tourne dans son propre espace de noms réseau. Un UE placé directement
 sur la VM porte une adresse locale de la VM : le noyau rejette ses paquets
