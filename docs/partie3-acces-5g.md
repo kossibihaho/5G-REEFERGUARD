@@ -132,7 +132,16 @@ Constats :
 ### 8.3 Règles tc (essai E4)
 
 Script et documentation dans `5g-network/qos/`. Validé avec du trafic réel sur une paire
-d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la chaîne 5G complète.
+d'interfaces virtuelles, puis sur la chaîne 5G complète le 14/12 :
+
+| Mode | eMBB (15 Mbit/s envoyés) | MIoT (1 Mbit/s envoyé, paquets de 200 o) |
+|---|---|---|
+| `off` | 15,0 Mbit/s reçus, 0 % de pertes | 1,0 Mbit/s reçu, 0 % de pertes |
+| `shared` | 9,2 à 9,7 Mbit/s reçus, 35 à 39 % de pertes | 44 % de pertes ; si l'eMBB démarre avant, la connexion de contrôle d'iPerf3 n'aboutit pas |
+| `prio` | 8,8 Mbit/s reçus, 41 % de pertes | 1,0 Mbit/s reçu, 0 % de pertes |
+
+Conditions : `RATE=10`, `IOT_RATE=2`, deux UE émettant simultanément (eMBB dans `ue-embb`, MIoT dans
+`ue-miot`), VirtualBox en VT-x, aucune perte de lien. Mesures : `experiments/validation/tc_e4/`.
 
 ## 9. Limites
 
@@ -150,7 +159,9 @@ d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la cha�
   4,1 s et 333,6 s, la dernière pendant un essai à 20 Mbit/s. UERANSIM déclare le lien perdu après 2 s
   sans battement, mesurées à l'heure murale : une pause de la VM suffit à couper tous les UE.
   Les paliers mesurés dans ce mode (`experiments/validation/capacite_ran/`) ne représentent donc pas
-  la capacité du RAN simulé. À refaire après correction de l'hôte (VT-x rendu à VirtualBox).
+  la capacité du RAN simulé. Corrigé le 14/12 (Hyper-V et VBS désactivés, VirtualBox en VT-x) : 30 Mbit/s
+  sans perte ni coupure, aucune pause de la VM (`experiments/validation/capacite_ran_vtx/`).
+  Prérequis du banc : VirtualBox doit utiliser VT-x (`HMR3Init: VT-x` dans le journal de la VM).
 
 ## 10. Critères d'acceptation
 
@@ -172,7 +183,5 @@ d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la cha�
 
 ## 12. À faire
 
-- Corriger l'hôte (désactiver Hyper-V et la VBS pour que VirtualBox utilise VT-x), puis refaire les paliers
-  de capacité et valider les règles tc sur la chaîne 5G réelle aux débits prévus (RATE=10, IOT_RATE=2).
 - Refaire E0 après correction de l'hôte : ses pertes de lien ont probablement la même cause (pauses de la VM).
 - Lancer les agents MQTT et la vidéo dans les espaces de noms `ue-miot` et `ue-embb` (parties 4 et 5).
