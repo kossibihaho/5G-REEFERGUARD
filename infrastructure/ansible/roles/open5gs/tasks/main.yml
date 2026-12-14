@@ -1,0 +1,83 @@
+---
+- name: Ajouter le dépôt Open5GS
+  ansible.builtin.apt_repository:
+    repo: "{{ open5gs_ppa }}"
+    state: present
+    update_cache: true
+
+- name: Installer Open5GS à la version validée
+  ansible.builtin.apt:
+    name: "open5gs={{ open5gs_version }}"
+    state: present
+    allow_downgrade: true
+    lock_timeout: 300
+
+- name: Installer les quatre configurations Open5GS
+  ansible.builtin.copy:
+    src: "{{ open5gs_config_source }}/{{ item }}.yaml"
+    dest: "{{ open5gs_config_dir }}/{{ item }}.yaml"
+    owner: root
+    group: open5gs
+    mode: '0640'
+    backup: true
+  loop:
+    - amf
+    - nssf
+    - smf
+    - upf
+  notify: Redémarrer les services Open5GS concernés
+- name: Créer le répertoire systemd de l'UPF
+  ansible.builtin.file:
+    path: /etc/systemd/system/open5gs-upfd.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Autoriser les capacités réseau nécessaires à l'UPF
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/open5gs-upfd.service.d/override.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Service]
+      AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+      CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+  notify:
+    - Recharger systemd
+    - Redémarrer UPF
+
+- name: Appliquer les modifications systemd avant le démarrage des services
+  ansible.builtin.meta: flush_handlers
+
+- name: Créer le volume MongoDB s'il n'existe pas
+  ansible.builtin.command:
+    cmd: docker volume create {{ open5gs_mongodb_volume }}
+  register: mongodb_volume
+  changed_when: mongodb_volume.stdout == open5gs_mongodb_volume
+
+- name: Vérifier si le conteneur MongoDB existe
+  ansible.builtin.command:
+    cmd: docker container inspect {{ open5gs_mongodb_container }}
+  register: mongodb_container
+  failed_when: false
+  changed_when: false
+
+- name: Créer MongoDB uniquement si le conteneur est absent
+  ansible.builtin.command:
+    cmd: >-
+      docker run -d
+      --name {{ open5gs_mongodb_container }}
+      --restart unless-stopped
+      -p {{ open5gs_mongodb_port }}
+      -v {{ open5gs_mongodb_volume }}:/data/db
+      {{ open5gs_mongodb_image }}
+  when: mongodb_container.rc != 0
+
+- name: Activer et démarrer les services Open5GS
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: "{{ open5gs_services }}"
