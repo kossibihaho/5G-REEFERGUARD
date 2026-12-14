@@ -23,6 +23,8 @@ override.tf.json
 
 # Kubernetes / logs
 *.log
+# Journaux d essais et d Ansible : preuves a versionner (partie 6, CA-02)
+!experiments/**/*.log
 
 # Systeme et editeurs
 .DS_Store
