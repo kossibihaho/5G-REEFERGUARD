@@ -24,10 +24,6 @@ Le code se trouve dans `applications/video/`.
 | Premier essai à travers Open5GS et UERANSIM (scénario `s1`) | ✅ le 14/12 |
 | Campagne complète (`s2`, `s4`, `s8`, `coex`) à travers la 5G | ⏳ à faire |
 
-> **Mise à jour du 14/12/2026** : le code, d'abord proposé en PR brouillon sur la branche
-> `feature/embb-video`, est fusionné dans `main`. Un premier essai à travers la 5G a été réalisé
-> (section 7.3).
-
 ---
 
 ## 3. Scénario de vidéosurveillance
