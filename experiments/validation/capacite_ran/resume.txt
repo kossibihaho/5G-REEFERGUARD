@@ -1,0 +1,8 @@
+palier 2 Mbit/s : pertes 0.00 %, 2.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 9.1 %
+palier 2.5 Mbit/s : pertes 0.00 %, 2.50 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 9.5 %
+palier 3 Mbit/s : pertes 0.00 %, 0.00 Mbit/s ; pertes de lien : 2 ; fil gNodeB max : 0.5 %
+=> limite atteinte
+date=2026-12-14T14:46:41+00:00 vcpu=4 ram_mo=7941 ueransim=1d1e154f
+petits paquets 250K (200 o) : 156 paq/s envoyés, pertes 0.00 % ; pertes de lien : 0
+petits paquets 400K (200 o) : 0 paq/s envoyés, pertes 0.00 % ; pertes de lien : 1
+=> limite atteinte

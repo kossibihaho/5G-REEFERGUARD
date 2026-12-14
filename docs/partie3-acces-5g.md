@@ -115,7 +115,7 @@ l'UE MIoT passe par `ogstun2` et jamais par `ogstun`. Détails et captures :
 | 100 | 1000 | 95 | gNodeB planté |
 | 150 | 100 | 140 | |
 | 150 | 1000 | 135 | |
-| 200 | 100 | 78 | gNodeB planté |
+| 200 | 100 | non relevé | essai interrompu, gNodeB planté (`preuves/crash_gnb_dmesg.txt`) |
 | 200 | 1000 | 172 | |
 
 Constats :
@@ -143,6 +143,12 @@ d'interfaces virtuelles (flux saturant et flux sensible), pas encore sur la cha�
   leur pont ; le réseau `dn-5g` est créé en mode `nat-unprotected` pour cette raison.
   Minikube crée son propre réseau Docker : même blocage probable, à vérifier.
 - Les règles tc ne s'appliquent qu'au sens montant.
+- Capacité du lien radio simulé sur ce banc (VM 4 vCPU, UERANSIM `1d1e154`) : un flux UDP montant de
+  2,5 Mbit/s passe sans perte ; dès 3 Mbit/s, le gNodeB et les deux UE déclarent la perte du lien
+  (`signal lost`, `Radio link failure`), y compris l'UE sans trafic. Le pont `br-ran` reçoit pourtant
+  les données ; processeur peu chargé (fil du gNodeB < 10 %), aucune erreur de tampon UDP, aucun plantage
+  ni événement noyau : cause non établie. Mesures : `experiments/validation/capacite_ran/`.
+  Conséquence : les débits des essais E2 à E4 doivent rester sous ce plafond sur ce banc.
 
 ## 10. Critères d'acceptation
 
