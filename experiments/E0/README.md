@@ -51,6 +51,9 @@ La colonne `run` est l'horodatage du dossier de sortie du script ; ces dossiers 
   Le lien radio simulé est déclaré perdu après 2 s sans battement. Hypothèses non tranchées :
   limite de conception d'UERANSIM (un fil de traitement du lien côté gNodeB, plusieurs fils par UE)
   ou limite de la VM.
+  Mise à jour du 14/12 : la VM tournait en mode NEM (VirtualBox au-dessus de Hyper-V) et le noyau a
+  enregistré des pauses de la VM (jusqu'à 333 s). Cause probable des pertes de lien, à confirmer en
+  refaisant E0 après correction de l'hôte (voir `docs/partie3-acces-5g.md`, §9).
 - Le gNodeB a planté deux fois (au moins 100 UE) : `preuves/crash_gnb_dmesg.txt` et, pour le premier
   plantage (200 UE) : `nr-gnb[13125]: segfault at 7faee29135c1 ip 00005d08a17accc8 sp 00007fa9337fdd60
   error 4 in nr-gnb[5d08a176a000+1cc000] likely on CPU 1 (core 1, socket 0)`.
