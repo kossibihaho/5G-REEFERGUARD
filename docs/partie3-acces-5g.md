@@ -103,6 +103,25 @@ l'UE MIoT passe par `ogstun2` et jamais par `ogstun`. Détails et captures :
 | 200 | 100 | non relevé | essai interrompu, gNodeB planté (`preuves/crash_gnb_dmesg.txt`) |
 | 200 | 1000 | 172 | |
 
+Les essais ci-dessus (12/12) ont été faits avec VirtualBox en mode NEM : la VM se figeait sous charge
+(voir `docs/partie3-acces-5g.md`, §9). Essai refait le 14/12 avec VirtualBox en VT-x
+(run `20261214_170726`, cadence 100 ms) :
+
+| UE demandés | Enregistrés | Sessions PDU | CPU max (%) | Observation |
+|---|---|---|---|---|
+| 10 | 10 | 10 | 23 | complet |
+| 25 | 25 | 25 | 32 | complet |
+| 50 | 50 | 50 | 21 | complet |
+| 100 | 98 | 98 | 63 | 2 UE bloqués en service limité |
+| 200 | 198 | 198 | 69 | 2 UE bloqués en service limité, aucun plantage du gNodeB |
+
+Aucun rejet ni retransmission ; l'AMF et le SMF comptent les mêmes UE que UERANSIM.
+Pièces : `experiments/E0/preuves/vtx_20261214_170726/`.
+Les UE manquants ont retenu la cellule comme « acceptable » au lieu de « convenable » et sont restés en
+service limité (`MM-DEREGISTERED/LIMITED-SERVICE`), sans tenter d'enregistrement. Cause très probable :
+une concurrence au démarrage dans UERANSIM v3.2.7 (le NAS réveille la couche RRC avant de publier le PLMN
+choisi), corrigée dans la v3.4.0 (commit `3fbcbfc3`). Ce n'est pas une limite de capacité du cœur ni du RAN.
+
 Constats :
 - À chaque essai, UERANSIM et le cœur (AMF, SMF) comptent les mêmes UE ; aucun rejet.
 - Le taux d'enregistrement baisse quand le nombre d'UE augmente, quelle que soit la cadence testée.
@@ -168,5 +187,6 @@ Conditions : `RATE=10`, `IOT_RATE=2`, deux UE émettant simultanément (eMBB dan
 
 ## 12. À faire
 
-- Refaire E0 après correction de l'hôte : ses pertes de lien ont probablement la même cause (pauses de la VM).
+- Avant la campagne E1 à E4 : monter UERANSIM en v3.4.0 (correctif `3fbcbfc3` des UE bloqués en service limité),
+  puis refaire le chemin 5G, l'essai tc et E0.
 - Lancer les agents MQTT et la vidéo dans les espaces de noms `ue-miot` et `ue-embb` (parties 4 et 5).
