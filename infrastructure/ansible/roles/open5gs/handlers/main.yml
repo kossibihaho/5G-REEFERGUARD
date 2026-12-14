@@ -1,12 +1,11 @@
 ---
+- name: Appliquer sysctl
+  ansible.builtin.command:
+    cmd: sysctl --system
+
 - name: Recharger systemd
   ansible.builtin.systemd:
     daemon_reload: true
-
-- name: Redémarrer UPF
-  ansible.builtin.systemd:
-    name: open5gs-upfd
-    state: restarted
 
 - name: Redémarrer les services Open5GS concernés
   ansible.builtin.systemd:
