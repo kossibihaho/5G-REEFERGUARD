@@ -29,3 +29,7 @@ override.tf.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Configurations UERANSIM contenant les clés USIM réelles
+5g-network/ueransim/config/ue-embb.yaml
+5g-network/ueransim/config/ue-miot.yaml
