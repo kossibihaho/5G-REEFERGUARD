@@ -35,7 +35,7 @@ Video 30 Mbit/s offerte dans un goulot de 10 Mbit/s, 50 messages/s de 200 octets
     priorite, capteurs dans le meme sous-reseau que la video : 95/348, 112 ms
 
 Ce test valide le script. Validation sur la chaine 5G complete (2 UE, RATE=10, IOT_RATE=2) :
-docs/partie3-acces-5g.md (section 8.3) et experiments/validation/tc_e4/.
+docs/Kossi.md (section 8.3) et experiments/validation/tc_e4/.
 
 ## Limites
 
