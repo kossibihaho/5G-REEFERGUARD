@@ -1,0 +1,1 @@
+date=2026-12-14T17:02:39+00:00 RATE=10 IOT_RATE=2 embb=15M/1316o miot=1M/200o ueransim=1d1e154f hote=VT-x
