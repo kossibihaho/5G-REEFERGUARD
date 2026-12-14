@@ -47,3 +47,5 @@ Journaux : `/var/log/reeferguard/` (gnb.log, ue-embb.log, ue-miot.log).
 - Simulation logicielle : aucune couche radio sous RRC, aucune isolation radio entre slices.
 - Les espaces de noms et le pont ne survivent pas à un redémarrage : relancer `ran-start.sh start`.
 - Nombre d'UE enregistrés mesuré par l'essai E0 (`experiments/E0/`), distinct du nombre d'agents applicatifs.
+- Hôte Windows : VirtualBox doit utiliser VT-x. Si Hyper-V ou la VBS sont actifs (mode NEM), la VM se fige
+  sous charge et tous les UE perdent le lien (voir `docs/partie3-acces-5g.md`, §9).

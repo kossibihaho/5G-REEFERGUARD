@@ -1,0 +1,7 @@
+palier 2 Mbit/s : pertes 0.00 %, reçu 2.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 2 %
+palier 5 Mbit/s : pertes 0.00 %, reçu 5.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 5 %
+palier 10 Mbit/s : pertes 0.00 %, reçu 10.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 10 %
+palier 15 Mbit/s : pertes 0.00 %, reçu 15.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 10 %
+palier 20 Mbit/s : pertes 0.00 %, reçu 20.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 18.2 %
+palier 30 Mbit/s : pertes 0.00 %, reçu 30.00 Mbit/s ; pertes de lien : 0 ; fil gNodeB max : 18.2 %
+date=2026-12-14T16:59:15+00:00 vcpu=4 ram_mo=7941 ueransim=1d1e154f hote=VirtualBox VT-x (sans NEM)
