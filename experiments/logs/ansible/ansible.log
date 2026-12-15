@@ -1,0 +1,316 @@
+2026-12-14 13:27:40,468 p=2100 u=reeferguard n=ansible | playbook: site.yml
+2026-12-14 13:27:52,655 p=2112 u=reeferguard n=ansible | PLAY [Configuration de l'environnement 5G-REEFERGUARD] *************************
+2026-12-14 13:27:52,719 p=2112 u=reeferguard n=ansible | TASK [Gathering Facts] *********************************************************
+2026-12-14 13:27:56,022 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:27:56,039 p=2112 u=reeferguard n=ansible | TASK [Mettre à jour le cache APT] **********************************************
+2026-12-14 13:28:50,317 p=2112 u=reeferguard n=ansible | changed: [localhost]
+2026-12-14 13:28:50,330 p=2112 u=reeferguard n=ansible | TASK [Installer les outils système] ********************************************
+2026-12-14 13:28:53,655 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:28:53,663 p=2112 u=reeferguard n=ansible | TASK [Installer les outils réseau] *********************************************
+2026-12-14 13:28:56,303 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:28:56,309 p=2112 u=reeferguard n=ansible | TASK [Installer Python et ses dépendances] *************************************
+2026-12-14 13:29:00,873 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:00,902 p=2112 u=reeferguard n=ansible | TASK [Configurer le fuseau horaire] ********************************************
+2026-12-14 13:29:02,490 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:02,500 p=2112 u=reeferguard n=ansible | TASK [Créer le dossier des clés APT] *******************************************
+2026-12-14 13:29:04,354 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:04,369 p=2112 u=reeferguard n=ansible | TASK [Télécharger la clé officielle Docker] ************************************
+2026-12-14 13:29:06,957 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:06,971 p=2112 u=reeferguard n=ansible | TASK [Déterminer l'architecture du système] ************************************
+2026-12-14 13:29:08,351 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:08,365 p=2112 u=reeferguard n=ansible | TASK [Déterminer le nom de code Ubuntu] ****************************************
+2026-12-14 13:29:09,827 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:09,832 p=2112 u=reeferguard n=ansible | TASK [Ajouter le dépôt officiel Docker] ****************************************
+2026-12-14 13:29:12,035 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:12,048 p=2112 u=reeferguard n=ansible | TASK [Installer Docker Engine et Docker Compose] *******************************
+2026-12-14 13:29:24,635 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:24,649 p=2112 u=reeferguard n=ansible | TASK [Activer et démarrer Docker] **********************************************
+2026-12-14 13:29:27,515 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:27,525 p=2112 u=reeferguard n=ansible | TASK [Ajouter l'utilisateur courant au groupe Docker] **************************
+2026-12-14 13:29:29,641 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:29,657 p=2112 u=reeferguard n=ansible | TASK [Créer le dossier des clés Kubernetes] ************************************
+2026-12-14 13:29:30,674 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:30,685 p=2112 u=reeferguard n=ansible | TASK [Télécharger la clé du dépôt Kubernetes] **********************************
+2026-12-14 13:29:33,176 p=2112 u=reeferguard n=ansible | changed: [localhost]
+2026-12-14 13:29:33,183 p=2112 u=reeferguard n=ansible | TASK [Convertir la clé Kubernetes au format keyring] ***************************
+2026-12-14 13:29:34,204 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:34,218 p=2112 u=reeferguard n=ansible | TASK [Ajouter le dépôt Kubernetes] *********************************************
+2026-12-14 13:29:35,961 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:35,972 p=2112 u=reeferguard n=ansible | TASK [Installer kubectl] *******************************************************
+2026-12-14 13:29:48,466 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:48,474 p=2112 u=reeferguard n=ansible | TASK [Télécharger Minikube] ****************************************************
+2026-12-14 13:29:50,385 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:29:50,392 p=2112 u=reeferguard n=ansible | TASK [Installer les outils vidéo et les services applicatifs] ******************
+2026-12-14 13:30:12,795 p=2112 u=reeferguard n=ansible | changed: [localhost]
+2026-12-14 13:30:12,807 p=2112 u=reeferguard n=ansible | TASK [Activer Mosquitto] *******************************************************
+2026-12-14 13:30:14,311 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:30:14,315 p=2112 u=reeferguard n=ansible | TASK [Activer PostgreSQL] ******************************************************
+2026-12-14 13:30:16,624 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:30:16,629 p=2112 u=reeferguard n=ansible | TASK [Installer les dépendances Python de la partie 4 (versions figées)] *******
+2026-12-14 13:30:22,476 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:30:22,489 p=2112 u=reeferguard n=ansible | TASK [Installer Node Exporter] *************************************************
+2026-12-14 13:32:00,271 p=2112 u=reeferguard n=ansible | changed: [localhost]
+2026-12-14 13:32:00,280 p=2112 u=reeferguard n=ansible | TASK [Activer et démarrer Node Exporter] ***************************************
+2026-12-14 13:32:02,876 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:02,917 p=2112 u=reeferguard n=ansible | TASK [Vérifier les métriques Node Exporter] ************************************
+2026-12-14 13:32:06,269 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:06,278 p=2112 u=reeferguard n=ansible | TASK [Vérifier Docker] *********************************************************
+2026-12-14 13:32:08,947 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:08,963 p=2112 u=reeferguard n=ansible | TASK [Vérifier Docker Compose] *************************************************
+2026-12-14 13:32:11,730 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:11,743 p=2112 u=reeferguard n=ansible | TASK [Vérifier kubectl] ********************************************************
+2026-12-14 13:32:14,841 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:14,855 p=2112 u=reeferguard n=ansible | TASK [Vérifier Minikube] *******************************************************
+2026-12-14 13:32:18,487 p=2112 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:18,506 p=2112 u=reeferguard n=ansible | TASK [Afficher les versions installées] ****************************************
+2026-12-14 13:32:18,608 p=2112 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "Docker Compose version v5.8.1",
+        "Client Version: v1.34.13\nKustomize Version: v5.7.1",
+        "minikube version: v1.39.0\ncommit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10"
+    ]
+}
+2026-12-14 13:32:18,621 p=2112 u=reeferguard n=ansible | TASK [Afficher le résultat de Node Exporter] ***********************************
+2026-12-14 13:32:18,697 p=2112 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": "Node Exporter HTTP status: 200"
+}
+2026-12-14 13:32:18,719 p=2112 u=reeferguard n=ansible | PLAY RECAP *********************************************************************
+2026-12-14 13:32:18,720 p=2112 u=reeferguard n=ansible | localhost                  : ok=33   changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-14 13:32:27,244 p=6497 u=reeferguard n=ansible | PLAY [Configuration de l'environnement 5G-REEFERGUARD] *************************
+2026-12-14 13:32:27,266 p=6497 u=reeferguard n=ansible | TASK [Gathering Facts] *********************************************************
+2026-12-14 13:32:30,818 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:30,871 p=6497 u=reeferguard n=ansible | TASK [Mettre à jour le cache APT] **********************************************
+2026-12-14 13:32:33,899 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:33,910 p=6497 u=reeferguard n=ansible | TASK [Installer les outils système] ********************************************
+2026-12-14 13:32:37,560 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:37,576 p=6497 u=reeferguard n=ansible | TASK [Installer les outils réseau] *********************************************
+2026-12-14 13:32:41,981 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:41,994 p=6497 u=reeferguard n=ansible | TASK [Installer Python et ses dépendances] *************************************
+2026-12-14 13:32:46,184 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:46,195 p=6497 u=reeferguard n=ansible | TASK [Configurer le fuseau horaire] ********************************************
+2026-12-14 13:32:47,938 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:47,953 p=6497 u=reeferguard n=ansible | TASK [Créer le dossier des clés APT] *******************************************
+2026-12-14 13:32:49,398 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:49,409 p=6497 u=reeferguard n=ansible | TASK [Télécharger la clé officielle Docker] ************************************
+2026-12-14 13:32:51,714 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:51,720 p=6497 u=reeferguard n=ansible | TASK [Déterminer l'architecture du système] ************************************
+2026-12-14 13:32:52,773 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:52,785 p=6497 u=reeferguard n=ansible | TASK [Déterminer le nom de code Ubuntu] ****************************************
+2026-12-14 13:32:54,000 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:54,017 p=6497 u=reeferguard n=ansible | TASK [Ajouter le dépôt officiel Docker] ****************************************
+2026-12-14 13:32:56,748 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:32:56,761 p=6497 u=reeferguard n=ansible | TASK [Installer Docker Engine et Docker Compose] *******************************
+2026-12-14 13:33:08,932 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:08,948 p=6497 u=reeferguard n=ansible | TASK [Activer et démarrer Docker] **********************************************
+2026-12-14 13:33:12,503 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:12,517 p=6497 u=reeferguard n=ansible | TASK [Ajouter l'utilisateur courant au groupe Docker] **************************
+2026-12-14 13:33:14,822 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:14,836 p=6497 u=reeferguard n=ansible | TASK [Créer le dossier des clés Kubernetes] ************************************
+2026-12-14 13:33:16,395 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:16,405 p=6497 u=reeferguard n=ansible | TASK [Télécharger la clé du dépôt Kubernetes] **********************************
+2026-12-14 13:33:19,084 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:19,105 p=6497 u=reeferguard n=ansible | TASK [Convertir la clé Kubernetes au format keyring] ***************************
+2026-12-14 13:33:20,586 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:20,598 p=6497 u=reeferguard n=ansible | TASK [Ajouter le dépôt Kubernetes] *********************************************
+2026-12-14 13:33:22,141 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:22,155 p=6497 u=reeferguard n=ansible | TASK [Installer kubectl] *******************************************************
+2026-12-14 13:33:34,514 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:34,521 p=6497 u=reeferguard n=ansible | TASK [Télécharger Minikube] ****************************************************
+2026-12-14 13:33:36,170 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:36,182 p=6497 u=reeferguard n=ansible | TASK [Installer les outils vidéo et les services applicatifs] ******************
+2026-12-14 13:33:39,047 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:39,059 p=6497 u=reeferguard n=ansible | TASK [Activer Mosquitto] *******************************************************
+2026-12-14 13:33:40,993 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:40,997 p=6497 u=reeferguard n=ansible | TASK [Activer PostgreSQL] ******************************************************
+2026-12-14 13:33:42,756 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:42,767 p=6497 u=reeferguard n=ansible | TASK [Installer les dépendances Python de la partie 4 (versions figées)] *******
+2026-12-14 13:33:46,792 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:46,808 p=6497 u=reeferguard n=ansible | TASK [Installer Node Exporter] *************************************************
+2026-12-14 13:33:50,384 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:50,395 p=6497 u=reeferguard n=ansible | TASK [Activer et démarrer Node Exporter] ***************************************
+2026-12-14 13:33:52,839 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:52,844 p=6497 u=reeferguard n=ansible | TASK [Vérifier les métriques Node Exporter] ************************************
+2026-12-14 13:33:55,823 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:55,830 p=6497 u=reeferguard n=ansible | TASK [Vérifier Docker] *********************************************************
+2026-12-14 13:33:56,956 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:56,968 p=6497 u=reeferguard n=ansible | TASK [Vérifier Docker Compose] *************************************************
+2026-12-14 13:33:58,532 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:58,539 p=6497 u=reeferguard n=ansible | TASK [Vérifier kubectl] ********************************************************
+2026-12-14 13:33:59,903 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:33:59,915 p=6497 u=reeferguard n=ansible | TASK [Vérifier Minikube] *******************************************************
+2026-12-14 13:34:01,844 p=6497 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:34:01,850 p=6497 u=reeferguard n=ansible | TASK [Afficher les versions installées] ****************************************
+2026-12-14 13:34:01,949 p=6497 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "Docker Compose version v5.8.1",
+        "Client Version: v1.34.13\nKustomize Version: v5.7.1",
+        "minikube version: v1.39.0\ncommit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10"
+    ]
+}
+2026-12-14 13:34:01,957 p=6497 u=reeferguard n=ansible | TASK [Afficher le résultat de Node Exporter] ***********************************
+2026-12-14 13:34:02,039 p=6497 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": "Node Exporter HTTP status: 200"
+}
+2026-12-14 13:34:02,056 p=6497 u=reeferguard n=ansible | PLAY RECAP *********************************************************************
+2026-12-14 13:34:02,059 p=6497 u=reeferguard n=ansible | localhost                  : ok=33   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-14 13:34:56,665 p=8504 u=reeferguard n=ansible | PLAY [Réseau de données et RAN simulé] *****************************************
+2026-12-14 13:34:56,790 p=8504 u=reeferguard n=ansible | TASK [Gathering Facts] *********************************************************
+2026-12-14 13:35:02,604 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:02,665 p=8504 u=reeferguard n=ansible | TASK [dn5g : Vérifier que Docker est démarré] **********************************
+2026-12-14 13:35:05,978 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:06,001 p=8504 u=reeferguard n=ansible | TASK [dn5g : Chercher le réseau de données dn-5g] ******************************
+2026-12-14 13:35:07,929 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:07,961 p=8504 u=reeferguard n=ansible | TASK [dn5g : Créer le réseau de données dn-5g] *********************************
+2026-12-14 13:35:08,044 p=8504 u=reeferguard n=ansible | skipping: [localhost]
+2026-12-14 13:35:08,064 p=8504 u=reeferguard n=ansible | TASK [dn5g : Lire le mode de passerelle du réseau] *****************************
+2026-12-14 13:35:09,894 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:09,953 p=8504 u=reeferguard n=ansible | TASK [dn5g : Vérifier le mode de passerelle] ***********************************
+2026-12-14 13:35:10,061 p=8504 u=reeferguard n=ansible | ok: [localhost] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+2026-12-14 13:35:10,104 p=8504 u=reeferguard n=ansible | TASK [ueransim : Installer les dépendances de compilation d'UERANSIM] **********
+2026-12-14 13:35:14,478 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:14,504 p=8504 u=reeferguard n=ansible | TASK [ueransim : Récupérer UERANSIM à la version figée (v3.2.7)] ***************
+2026-12-14 13:35:18,619 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:18,645 p=8504 u=reeferguard n=ansible | TASK [ueransim : Compiler UERANSIM] ********************************************
+2026-12-14 13:35:19,842 p=8504 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:35:19,859 p=8504 u=reeferguard n=ansible | TASK [ueransim : Vérifier la présence et les droits d'exécution des binaires] ***
+2026-12-14 13:35:21,787 p=8504 u=reeferguard n=ansible | ok: [localhost] => (item=nr-gnb)
+2026-12-14 13:35:22,920 p=8504 u=reeferguard n=ansible | ok: [localhost] => (item=nr-ue)
+2026-12-14 13:35:23,876 p=8504 u=reeferguard n=ansible | ok: [localhost] => (item=nr-cli)
+2026-12-14 13:35:25,484 p=8504 u=reeferguard n=ansible | ok: [localhost] => (item=nr-binder)
+2026-12-14 13:35:25,575 p=8504 u=reeferguard n=ansible | PLAY RECAP *********************************************************************
+2026-12-14 13:35:25,576 p=8504 u=reeferguard n=ansible | localhost                  : ok=9    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+2026-12-14 13:38:33,869 p=9041 u=reeferguard n=ansible WARNING| [WARNING]: Collection at '/home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/ansible_collections/ansible/_protomatter' does not have a MANIFEST.json file, nor has it galaxy.yml: cannot detect version.
+
+2026-12-14 13:38:33,869 p=9041 u=reeferguard n=ansible INFO| {"/home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/ansible_collections": {"ansible._protomatter": {"version": "*"}}}
+2026-12-14 13:38:37,211 p=9046 u=reeferguard n=ansible INFO| ansible-playbook [core 2.21.7]
+  config file = /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg
+  configured module search path = ['/home/reeferguard/5G-REEFERGUARD/.ansible/modules', '/home/reeferguard/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible
+  ansible collection location = /home/reeferguard/5G-REEFERGUARD/.ansible/collections:/home/reeferguard/.ansible/collections:/usr/share/ansible/collections:/home/reeferguard/venv-lint/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3/dist-packages:/home/reeferguard/venv-lint/local/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3.12/site-packages
+  executable location = /home/reeferguard/venv-lint/bin/ansible-playbook
+  python version = 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0] (/home/reeferguard/venv-lint/bin/python3)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+2026-12-14 13:38:37,211 p=9046 u=reeferguard n=ansible INFO| Using /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg as config file
+2026-12-14 13:38:37,522 p=9050 u=reeferguard n=ansible INFO| ansible-playbook [core 2.21.7]
+  config file = /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg
+  configured module search path = ['/home/reeferguard/5G-REEFERGUARD/.ansible/modules', '/home/reeferguard/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible
+  ansible collection location = /home/reeferguard/5G-REEFERGUARD/.ansible/collections:/home/reeferguard/.ansible/collections:/usr/share/ansible/collections:/home/reeferguard/venv-lint/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3/dist-packages:/home/reeferguard/venv-lint/local/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3.12/site-packages
+  executable location = /home/reeferguard/venv-lint/bin/ansible-playbook
+  python version = 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0] (/home/reeferguard/venv-lint/bin/python3)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+2026-12-14 13:38:37,524 p=9050 u=reeferguard n=ansible INFO| Using /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg as config file
+2026-12-14 13:38:37,766 p=9049 u=reeferguard n=ansible INFO| ansible-playbook [core 2.21.7]
+  config file = /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg
+  configured module search path = ['/home/reeferguard/5G-REEFERGUARD/.ansible/modules', '/home/reeferguard/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible
+  ansible collection location = /home/reeferguard/5G-REEFERGUARD/.ansible/collections:/home/reeferguard/.ansible/collections:/usr/share/ansible/collections:/home/reeferguard/venv-lint/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3/dist-packages:/home/reeferguard/venv-lint/local/lib/python3.12/dist-packages:/home/reeferguard/venv-lint/lib/python3.12/site-packages
+  executable location = /home/reeferguard/venv-lint/bin/ansible-playbook
+  python version = 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0] (/home/reeferguard/venv-lint/bin/python3)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+2026-12-14 13:38:37,769 p=9049 u=reeferguard n=ansible INFO| Using /home/reeferguard/5G-REEFERGUARD/infrastructure/ansible/ansible.cfg as config file
+2026-12-14 13:38:38,248 p=9046 u=reeferguard n=ansible INFO| 1 plays in ueransim.yml
+2026-12-14 13:38:38,251 p=9046 u=reeferguard n=ansible INFO| playbook: ueransim.yml
+2026-12-14 13:38:38,503 p=9050 u=reeferguard n=ansible INFO| 1 plays in ran.yml
+2026-12-14 13:38:38,513 p=9050 u=reeferguard n=ansible INFO| playbook: ran.yml
+2026-12-14 13:38:38,901 p=9049 u=reeferguard n=ansible INFO| 1 plays in site.yml
+2026-12-14 13:38:38,904 p=9049 u=reeferguard n=ansible INFO| playbook: site.yml
+2026-12-14 13:38:40,981 p=9058 u=reeferguard n=ansible WARNING| [WARNING]: Collection at '/home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/ansible_collections/ansible/_protomatter' does not have a MANIFEST.json file, nor has it galaxy.yml: cannot detect version.
+
+2026-12-14 13:38:41,394 p=9058 u=reeferguard n=ansible INFO| {
+    "ansible.builtin.runas": "Run As user",
+    "ansible.builtin.su": "Substitute User",
+    "ansible.builtin.sudo": "Substitute User DO"
+}
+2026-12-14 13:38:43,082 p=9031 u=reeferguard n=ansiblelint.runner WARNING| /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-14 13:38:43,085 p=9031 u=reeferguard n=ansiblelint.runner WARNING| /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-14 13:38:43,086 p=9031 u=reeferguard n=ansiblelint.runner WARNING| /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-14 13:38:43,086 p=9031 u=reeferguard n=ansiblelint.runner WARNING| /home/reeferguard/venv-lint/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-14 13:40:22,460 p=9066 u=reeferguard n=ansible | PLAY [Configuration de l'environnement 5G-REEFERGUARD] *************************
+2026-12-14 13:40:22,589 p=9066 u=reeferguard n=ansible | TASK [Gathering Facts] *********************************************************
+2026-12-14 13:40:25,613 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:25,645 p=9066 u=reeferguard n=ansible | TASK [Mettre à jour le cache APT] **********************************************
+2026-12-14 13:40:29,097 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:29,108 p=9066 u=reeferguard n=ansible | TASK [Installer les outils système] ********************************************
+2026-12-14 13:40:32,721 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:32,726 p=9066 u=reeferguard n=ansible | TASK [Installer les outils réseau] *********************************************
+2026-12-14 13:40:36,465 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:36,478 p=9066 u=reeferguard n=ansible | TASK [Installer Python et ses dépendances] *************************************
+2026-12-14 13:40:39,356 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:39,367 p=9066 u=reeferguard n=ansible | TASK [Configurer le fuseau horaire] ********************************************
+2026-12-14 13:40:41,432 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:41,450 p=9066 u=reeferguard n=ansible | TASK [Créer le dossier des clés APT] *******************************************
+2026-12-14 13:40:43,301 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:43,316 p=9066 u=reeferguard n=ansible | TASK [Télécharger la clé officielle Docker] ************************************
+2026-12-14 13:40:45,883 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:45,899 p=9066 u=reeferguard n=ansible | TASK [Déterminer l'architecture du système] ************************************
+2026-12-14 13:40:46,938 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:46,951 p=9066 u=reeferguard n=ansible | TASK [Déterminer le nom de code Ubuntu] ****************************************
+2026-12-14 13:40:48,138 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:48,150 p=9066 u=reeferguard n=ansible | TASK [Ajouter le dépôt officiel Docker] ****************************************
+2026-12-14 13:40:50,176 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:40:50,197 p=9066 u=reeferguard n=ansible | TASK [Installer Docker Engine et Docker Compose] *******************************
+2026-12-14 13:41:02,386 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:02,403 p=9066 u=reeferguard n=ansible | TASK [Activer et démarrer Docker] **********************************************
+2026-12-14 13:41:04,608 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:04,624 p=9066 u=reeferguard n=ansible | TASK [Ajouter l'utilisateur courant au groupe Docker] **************************
+2026-12-14 13:41:07,250 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:07,259 p=9066 u=reeferguard n=ansible | TASK [Créer le dossier des clés Kubernetes] ************************************
+2026-12-14 13:41:08,218 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:08,222 p=9066 u=reeferguard n=ansible | TASK [Télécharger la clé du dépôt Kubernetes] **********************************
+2026-12-14 13:41:09,830 p=9066 u=reeferguard n=ansible | changed: [localhost]
+2026-12-14 13:41:09,835 p=9066 u=reeferguard n=ansible | TASK [Convertir la clé Kubernetes au format keyring] ***************************
+2026-12-14 13:41:10,926 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:10,938 p=9066 u=reeferguard n=ansible | TASK [Ajouter le dépôt Kubernetes] *********************************************
+2026-12-14 13:41:12,921 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:12,952 p=9066 u=reeferguard n=ansible | TASK [Installer kubectl] *******************************************************
+2026-12-14 13:41:24,987 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:24,992 p=9066 u=reeferguard n=ansible | TASK [Télécharger Minikube] ****************************************************
+2026-12-14 13:41:26,666 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:26,679 p=9066 u=reeferguard n=ansible | TASK [Installer les outils vidéo et les services applicatifs] ******************
+2026-12-14 13:41:30,554 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:30,563 p=9066 u=reeferguard n=ansible | TASK [Activer Mosquitto] *******************************************************
+2026-12-14 13:41:31,967 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:31,976 p=9066 u=reeferguard n=ansible | TASK [Activer PostgreSQL] ******************************************************
+2026-12-14 13:41:33,455 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:33,466 p=9066 u=reeferguard n=ansible | TASK [Installer les dépendances Python de la partie 4 (versions figées)] *******
+2026-12-14 13:41:37,020 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:37,034 p=9066 u=reeferguard n=ansible | TASK [Installer Node Exporter] *************************************************
+2026-12-14 13:41:40,111 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:40,122 p=9066 u=reeferguard n=ansible | TASK [Activer et démarrer Node Exporter] ***************************************
+2026-12-14 13:41:41,697 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:41,708 p=9066 u=reeferguard n=ansible | TASK [Vérifier les métriques Node Exporter] ************************************
+2026-12-14 13:41:45,243 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:45,248 p=9066 u=reeferguard n=ansible | TASK [Vérifier Docker] *********************************************************
+2026-12-14 13:41:46,519 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:46,530 p=9066 u=reeferguard n=ansible | TASK [Vérifier Docker Compose] *************************************************
+2026-12-14 13:41:48,162 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:48,167 p=9066 u=reeferguard n=ansible | TASK [Vérifier kubectl] ********************************************************
+2026-12-14 13:41:49,634 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:49,643 p=9066 u=reeferguard n=ansible | TASK [Vérifier Minikube] *******************************************************
+2026-12-14 13:41:51,778 p=9066 u=reeferguard n=ansible | ok: [localhost]
+2026-12-14 13:41:51,791 p=9066 u=reeferguard n=ansible | TASK [Afficher les versions installées] ****************************************
+2026-12-14 13:41:51,867 p=9066 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": [
+        "Docker version 29.10.1, build c48360f",
+        "Docker Compose version v5.8.1",
+        "Client Version: v1.34.13\nKustomize Version: v5.7.1",
+        "minikube version: v1.39.0\ncommit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10"
+    ]
+}
+2026-12-14 13:41:51,876 p=9066 u=reeferguard n=ansible | TASK [Afficher le résultat de Node Exporter] ***********************************
+2026-12-14 13:41:51,943 p=9066 u=reeferguard n=ansible | ok: [localhost] => {
+    "msg": "Node Exporter HTTP status: 200"
+}
+2026-12-14 13:41:51,967 p=9066 u=reeferguard n=ansible | PLAY RECAP *********************************************************************
+2026-12-14 13:41:51,967 p=9066 u=reeferguard n=ansible | localhost                  : ok=33   changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-14 13:41:59,507 p=11086 u=reeferguard n=ansible |  [ERROR]: User interrupted execution
+

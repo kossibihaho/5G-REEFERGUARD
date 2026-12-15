@@ -1,0 +1,6 @@
+---
+dn5g_network: dn-5g
+dn5g_subnet: 172.30.0.0/24
+# Docker >= 28 bloque l'acces direct aux conteneurs depuis une autre interface
+# que leur pont ; ce mode l'autorise (necessaire au trafic venant des UE).
+dn5g_gateway_mode: nat-unprotected

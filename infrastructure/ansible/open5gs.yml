@@ -1,0 +1,8 @@
+---
+- name: Déployer le cœur 5G privé Open5GS
+  hosts: local
+  become: true
+  gather_facts: true
+
+  roles:
+    - open5gs
