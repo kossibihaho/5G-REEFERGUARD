@@ -220,6 +220,15 @@
         enabled: true
         state: started
 
+    - name: Configurer la file d'attente de Mosquitto (partie 4 MIoT)
+      ansible.builtin.copy:
+        dest: /etc/mosquitto/conf.d/reeferguard-queue.conf
+        content: |
+          # Géré par Ansible : messages gardés en attente pour un abonné lent ou déconnecté
+          max_queued_messages 100000
+        mode: '0644'
+      notify: Redémarrer Mosquitto
+
     - name: Activer PostgreSQL
       ansible.builtin.systemd:
         name: postgresql
@@ -235,6 +244,7 @@
           - uvicorn==0.57.0
           - psycopg2-binary==2.9.13
           - paho-mqtt==2.2.0
+          - prometheus-client==0.26.0
         virtualenv: "/home/{{ docker_user }}/venv-iot"
         virtualenv_command: python3 -m venv
       become: true                       # requis par ansible-lint à côté de become_user
@@ -308,3 +318,9 @@
       ansible.builtin.debug:
         msg: "Node Exporter HTTP status: {{ node_exporter_check.status }}"
       tags: monitoring
+
+  handlers:
+    - name: Redémarrer Mosquitto
+      ansible.builtin.systemd:
+        name: mosquitto
+        state: restarted
