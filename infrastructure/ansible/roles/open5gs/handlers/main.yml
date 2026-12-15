@@ -1,0 +1,18 @@
+---
+- name: Appliquer sysctl
+  ansible.builtin.command:
+    cmd: sysctl --system
+
+- name: Recharger systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Redémarrer les services Open5GS concernés
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: restarted
+  loop:
+    - open5gs-amfd
+    - open5gs-nssfd
+    - open5gs-smfd
+    - open5gs-upfd

@@ -1,0 +1,10 @@
+nohup: ignoring input
+UERANSIM v3.2.7
+[2026-12-11 08:51:20.200] [rls-udp] [error] RLS failure [Socket bind failed: Address already in use]
+[2026-12-11 08:51:20.205] [sctp] [info] Trying to establish SCTP connection... (127.0.0.5:38412)
+[2026-12-11 08:51:20.211] [gtp] [error] GTP/UDP task could not be created. Socket bind failed: Address already in use
+[2026-12-11 08:51:20.224] [sctp] [info] SCTP connection established (127.0.0.5:38412)
+[2026-12-11 08:51:20.228] [sctp] [debug] SCTP association setup ascId[11]
+[2026-12-11 08:51:20.230] [ngap] [debug] Sending NG Setup Request
+[2026-12-11 08:51:20.412] [ngap] [debug] NG Setup Response received
+[2026-12-11 08:51:20.412] [ngap] [info] NG Setup procedure is successful

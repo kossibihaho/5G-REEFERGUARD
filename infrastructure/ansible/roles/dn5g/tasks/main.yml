@@ -1,0 +1,36 @@
+---
+- name: Vérifier que Docker est démarré
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Chercher le réseau de données {{ dn5g_network }}
+  ansible.builtin.command: docker network inspect {{ dn5g_network }}
+  register: dn5g_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Créer le réseau de données {{ dn5g_network }}
+  ansible.builtin.command: >
+    docker network create -d bridge --subnet {{ dn5g_subnet }}
+    -o com.docker.network.bridge.gateway_mode_ipv4={{ dn5g_gateway_mode }}
+    {{ dn5g_network }}
+  changed_when: true
+  when: dn5g_inspect.rc != 0
+
+- name: Lire le mode de passerelle du réseau
+  ansible.builtin.command: >
+    docker network inspect -f
+    '{{ '{{' }} index .Options "com.docker.network.bridge.gateway_mode_ipv4" {{ '}}' }}'
+    {{ dn5g_network }}
+  register: dn5g_mode
+  changed_when: false
+
+- name: Vérifier le mode de passerelle
+  ansible.builtin.assert:
+    that: dn5g_mode.stdout | trim == dn5g_gateway_mode
+    fail_msg: >-
+      Le réseau {{ dn5g_network }} existe avec un autre mode de passerelle
+      ('{{ dn5g_mode.stdout | trim }}'). Le supprimer (docker network rm {{ dn5g_network }})
+      puis relancer.

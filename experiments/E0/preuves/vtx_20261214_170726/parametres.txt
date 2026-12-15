@@ -1,0 +1,8 @@
+essai=E0 enregistrement massif d'UE
+date=2026-12-14T17:07:26+00:00
+paliers=10 25 50 100 200
+imsi_de_depart=999700000010001  tempo_ms=100  delai_max_s=600  stagnation_s=90
+hote=reeferguard-vm01  noyau=6.8.0-155-generic  vcpu=4  ram_mo=7941
+open5gs=2.8.0~noble5
+ueransim=1d1e154f869260b5e98f6905827b1bd9b8663afc
+depot=f14e99b
