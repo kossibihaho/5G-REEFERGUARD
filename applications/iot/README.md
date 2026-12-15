@@ -92,7 +92,7 @@ python3 subscriber.py --mqtt-password 'MOT_DE_PASSE_MQTT' --db-password 'MOT_DE_
 python3 agent.py --agent-id agent-001 --container-id CONT-001 --user agents --password 'MOT_DE_PASSE_MQTT' --interval 2 --count 30
 ```
 
-Pour plusieurs agents : `./run_agents.sh 25 2 30`.
+Pour plusieurs agents : `MQTT_HOST=<adresse du courtier> ./run_agents.sh 25 2 30`.
 
 ## 7. Consulter les données (API)
 
@@ -138,8 +138,13 @@ Corrections apportées au backend après le test de Joel :
 - écriture par lots (un seul `INSERT` par lot) ;
 - session persistante (`clean_session=False`) pour que Mosquitto garde les messages pendant une coupure ;
 - file de Mosquitto (`max_queued_messages 100000`).
+- validation des champs selon les limites de `schema.sql` : un message hors limites est ignoré ;
+- si un lot échoue malgré tout, il est réécrit message par message : seul le message fautif est perdu ;
+- reconnexion automatique à PostgreSQL : le lot en cours est conservé pendant une coupure de la base.
 
 Le point de saturation n'a pas été atteint à 100 agents après correction : il se situe au-delà sur cette machine. Le résultat à 90 agents est à refaire.
+
+Le taux se calcule avec `calcul_taux.py --par-agent N --nb-agents M` (N : valeur de `--count`, M : nombre d’agents lancés). Sans ces options, le script prend la plus grande séquence reçue comme nombre envoyé et ne voit pas la perte des derniers messages.
 
 ### 8.2 Premiers tests (localhost, 30 messages par agent, 1 message toutes les 2 s)
 

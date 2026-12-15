@@ -57,7 +57,7 @@ def parse_message(payload):
     Lève ValueError si le message est invalide."""
     data = json.loads(payload)
     measured_at = datetime.fromisoformat(data["timestamp"].replace("Z", "+00:00"))
-    return {
+    msg = {
         "message_id": str(data["message_id"]),
         "container_id": str(data["container_id"]),
         "agent_id": str(data["agent_id"]),
@@ -68,6 +68,17 @@ def parse_message(payload):
         "reefer_status": str(data["reefer_status"]),
         "door_open": bool(data["door_open"]),
     }
+    # Limites de schema.sql : un seul champ hors limites ferait échouer tout le lot à l’écriture
+    for champ, taille in (("message_id", 64), ("container_id", 32), ("agent_id", 32), ("reefer_status", 8)):
+        if not msg[champ] or len(msg[champ]) > taille:
+            raise ValueError(f"{champ} vide ou de plus de {taille} caractères")
+    if not 1 <= msg["sequence"] <= 2147483647:
+        raise ValueError("sequence hors des limites d’un INTEGER")
+    if not (-100.0 <= msg["temperature"] <= 100.0 and 0.0 <= msg["humidity"] <= 100.0):
+        raise ValueError("température ou humidité hors des plages physiques (ou NaN)")
+    if not isinstance(data["door_open"], bool):
+        raise ValueError("door_open doit être un booléen")
+    return msg
 
 
 def check_thresholds(data):
@@ -87,7 +98,8 @@ def check_thresholds(data):
 
 
 def flush(conn, batch):
-    """Écrit un lot de mesures et leurs alertes, en une seule transaction."""
+    """Écrit un lot de mesures et leurs alertes, en une seule transaction.
+    Renvoie False si la connexion à la base est perdue : le lot doit alors être réécrit."""
     try:
         rows = [(
             d["message_id"], d["container_id"], d["agent_id"], d["sequence"],
@@ -110,11 +122,19 @@ def flush(conn, batch):
         conn.commit()
         print(f"lot enregistré : {len(batch)} message(s)")
     except Exception as err:
+        if conn.closed:
+            # Base redémarrée ou injoignable : on garde le lot, writer_loop reconnecte puis réessaie
+            print(f"ERREUR connexion à la base perdue : {err}")
+            return False
         conn.rollback()
         print(f"ERREUR écriture du lot ({len(batch)} message(s)) : {err}")
+        if len(batch) > 1:
+            # Filet de sécurité : réécriture message par message, seul le message fautif est perdu
+            return all(flush(conn, [d]) for d in batch)
+    return True
 
 
-def writer_loop(q, stop_event, conn):
+def writer_loop(q, stop_event, conn, args):
     """Thread qui vide la file et écrit les mesures par lots."""
     batch = []
     last_write = time.time()
@@ -124,7 +144,8 @@ def writer_loop(q, stop_event, conn):
         except queue.Empty:
             pass
         if batch and (len(batch) >= BATCH_SIZE or time.time() - last_write >= BATCH_DELAY):
-            flush(conn, batch)
+            while not flush(conn, batch):
+                conn = connect_db(args)  # reconnexion, puis nouvel essai du même lot
             batch = []
             last_write = time.time()
 
@@ -133,7 +154,7 @@ def make_on_message(q):
     def on_message(client, userdata, msg):
         try:
             q.put(parse_message(msg.payload))
-        except (ValueError, KeyError, TypeError) as err:
+        except (ValueError, KeyError, TypeError, AttributeError) as err:
             print(f"message ignoré ({err}) : {msg.payload[:120]!r}")
     return on_message
 
@@ -161,15 +182,22 @@ def check_silence(conn, silence_seconds):
                 print(f"ALERTE terminal_silencieux : {container_id} – {detail}")
         conn.commit()
     except Exception as err:
-        conn.rollback()
+        if not conn.closed:  # connexion perdue : rien à annuler, main() reconnecte
+            conn.rollback()
         print(f"ERREUR vérification du silence : {err}")
 
 
 def connect_db(args):
-    return psycopg2.connect(
-        host=args.db_host, dbname=args.db_name,
-        user=args.db_user, password=args.db_password,
-    )
+    """Ouvre une connexion à PostgreSQL et réessaie toutes les 2 s tant que la base ne répond pas."""
+    while True:
+        try:
+            return psycopg2.connect(
+                host=args.db_host, dbname=args.db_name,
+                user=args.db_user, password=args.db_password,
+            )
+        except psycopg2.OperationalError as err:
+            print(f"base injoignable ({err}), nouvel essai dans 2 s")
+            time.sleep(2)
 
 
 def main():
@@ -195,7 +223,7 @@ def main():
     conn_writer = connect_db(args)
     conn_check = connect_db(args)
 
-    writer = threading.Thread(target=writer_loop, args=(q, stop_event, conn_writer), daemon=True)
+    writer = threading.Thread(target=writer_loop, args=(q, stop_event, conn_writer, args), daemon=True)
     writer.start()
 
     # Session persistante : Mosquitto garde les messages pendant une déconnexion du backend
@@ -211,6 +239,8 @@ def main():
     try:
         while True:
             time.sleep(args.check_every)
+            if conn_check.closed:
+                conn_check = connect_db(args)
             check_silence(conn_check, args.silence_seconds)
     except KeyboardInterrupt:
         pass
