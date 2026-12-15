@@ -65,7 +65,7 @@ ansible-playbook open5gs.yml --ask-become-pass
 ansible-playbook ran.yml     --ask-become-pass
 cd ../..
 
-# 2. Abonnés de test : à créer dans la WebUI Open5GS (voir docs/mireille.md, §6)
+# 2. Abonnés de test : créés par open5gs.yml avec open5gs-dbctl (voir docs/mireille.md, §6)
 
 # 3. gNodeB et UE
 sudo 5g-network/ueransim/ran-start.sh start

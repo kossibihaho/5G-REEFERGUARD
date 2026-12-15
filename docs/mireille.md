@@ -174,7 +174,7 @@ Les journaux du SMF confirment l'établissement des deux sessions :
 | UE | SUPI | DNN | Adresse IPv4 | Interface côté UE |
 |---|---|---|---|---|
 | eMBB | `imsi-999700000000001` | `internet` | `10.45.0.3` | `uesimtun0` |
-| MIoT | `imsi-999700000000002` | `miot` | `10.46.0.3` | `uesimtun1` |
+| MIoT | `imsi-999700000000002` | `miot` | `10.46.0.3` | `uesimtun0` |
 
 Le SMF gérait alors deux sessions. Ces résultats confirment :
 
@@ -217,10 +217,6 @@ Le SMF gérait alors deux sessions. Ces résultats confirment :
 depuis été validé par la partie 3 : ping, HTTP et MQTT dans les deux sens (expérience 1), flux vidéo
 jusqu'au récepteur, essai `tc` à 15 Mbit/s avec deux UE simultanés.
 
-**Reste à faire pour la partie 2** (relevé lors de l'audit du 14/12) :
-
-- Créer l'interface `ogstun2` et son adresse `10.46.0.1/16` dans le rôle Ansible (Open5GS ne configure que `ogstun`).
-- Activer le routage IPv4 (`net.ipv4.ip_forward=1`) dans ce même rôle.
-- Limiter MongoDB à l'adresse locale (`127.0.0.1:27017`).
-- Automatiser la création des deux abonnés de test.
-- Remplacer `ogstun3` par `ogstun2` dans `docs/open5gs/TESTING.md`.
+**Automatisation terminée** (15/12) : le rôle `open5gs` crée `ogstun2` avec systemd-networkd, active le routage IPv4,
+limite MongoDB à `127.0.0.1` et crée les deux abonnés de test avec `open5gs-dbctl` (installé avec `mongosh`).
+Si un service `mongod` tourne déjà sur la machine, il est réutilisé à la place du conteneur MongoDB 4.4.
