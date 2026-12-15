@@ -227,13 +227,7 @@
           # Géré par Ansible : messages gardés en attente pour un abonné lent ou déconnecté
           max_queued_messages 100000
         mode: '0644'
-      register: mosquitto_queue_conf
-
-    - name: Redémarrer Mosquitto si la configuration a changé
-      ansible.builtin.systemd:
-        name: mosquitto
-        state: restarted
-      when: mosquitto_queue_conf.changed
+      notify: Redémarrer Mosquitto
 
     - name: Activer PostgreSQL
       ansible.builtin.systemd:
@@ -250,6 +244,7 @@
           - uvicorn==0.57.0
           - psycopg2-binary==2.9.13
           - paho-mqtt==2.2.0
+          - prometheus-client==0.26.0
         virtualenv: "/home/{{ docker_user }}/venv-iot"
         virtualenv_command: python3 -m venv
       become: true                       # requis par ansible-lint à côté de become_user
@@ -323,3 +318,9 @@
       ansible.builtin.debug:
         msg: "Node Exporter HTTP status: {{ node_exporter_check.status }}"
       tags: monitoring
+
+  handlers:
+    - name: Redémarrer Mosquitto
+      ansible.builtin.systemd:
+        name: mosquitto
+        state: restarted

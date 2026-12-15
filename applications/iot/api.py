@@ -53,7 +53,7 @@ def container_measurements(container_id: str, limit: int = Query(20, ge=1, le=50
                reefer_status, door_open
         FROM measurements
         WHERE container_id = %s
-        ORDER BY measured_at DESC
+        ORDER BY measured_at DESC, sequence DESC
         LIMIT %s
     """, (container_id, limit))
     if not rows:
@@ -69,13 +69,13 @@ def list_alerts(container_id: str | None = None, limit: int = Query(50, ge=1, le
             SELECT container_id, alert_type, detail, created_at
             FROM alerts
             WHERE container_id = %s
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, id DESC
             LIMIT %s
         """, (container_id, limit))
     return query("""
         SELECT container_id, alert_type, detail, created_at
         FROM alerts
-        ORDER BY created_at DESC
+        ORDER BY created_at DESC, id DESC
         LIMIT %s
     """, (limit,))
 

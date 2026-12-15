@@ -28,5 +28,5 @@ Les logs bruts (`logs_agent_*.txt`) et les sorties de tests sont conservés sur 
 ## Limites
 
 - Les tests sont faits en localhost, sur une seule VM : broker, backend, base et agents partagent les 6 processeurs.
-- Au-delà de 100 agents, la machine est saturée : le point de saturation dépend du matériel.
+- Le point de saturation n’a pas été atteint à 100 agents après correction : il dépend du matériel.
 - Les tests ne passent pas encore par le réseau 5G (`uesimtun0`, partie 3).
