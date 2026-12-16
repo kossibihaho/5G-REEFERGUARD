@@ -1,0 +1,116 @@
+---
+- name: Créer le répertoire de configuration de Mosquitto
+  ansible.builtin.file:
+    path: /opt/reeferguard/mosquitto/config
+    state: directory
+    mode: '0755'
+
+- name: Générer la configuration de Mosquitto
+  ansible.builtin.template:
+    src: mosquitto.conf.j2
+    dest: /opt/reeferguard/mosquitto/config/mosquitto.conf
+    mode: '0644'
+  register: dn5g_mosquitto_config
+- name: Vérifier si le fichier des identifiants existe
+  ansible.builtin.stat:
+    path: /opt/reeferguard/mosquitto/config/passwd
+  register: dn5g_mosquitto_passwd
+
+- name: Vérifier que le mot de passe MQTT est fourni
+  ansible.builtin.assert:
+    that:
+      - dn5g_mosquitto_password | length > 0
+    fail_msg: "La variable REEFERGUARD_MQTT_PASSWORD est requise."
+  when: not dn5g_mosquitto_passwd.stat.exists
+  no_log: true
+
+- name: Générer le fichier des identifiants MQTT
+  ansible.builtin.command:
+    argv:
+      - docker
+      - run
+      - --rm
+      - --user
+      - "0:0"
+      - --entrypoint
+      - mosquitto_passwd
+      - -v
+      - /opt/reeferguard/mosquitto/config:/mosquitto/config
+      - "{{ dn5g_mosquitto_image }}"
+      - -c
+      - -b
+      - /mosquitto/config/passwd
+      - "{{ dn5g_mosquitto_user }}"
+      - "{{ dn5g_mosquitto_password }}"
+  when: not dn5g_mosquitto_passwd.stat.exists
+  no_log: true
+
+- name: Sécuriser le fichier des identifiants
+  ansible.builtin.file:
+    path: /opt/reeferguard/mosquitto/config/passwd
+    owner: "1883"
+    group: "1883"
+    mode: '0600'
+- name: Créer le répertoire de données de Mosquitto
+  ansible.builtin.file:
+    path: /opt/reeferguard/mosquitto/data
+    state: directory
+    owner: "1883"
+    group: "1883"
+    mode: '0750'
+
+- name: Vérifier si le conteneur Mosquitto existe
+  ansible.builtin.command:
+    argv:
+      - docker
+      - container
+      - inspect
+      - "{{ dn5g_mosquitto_container }}"
+  register: dn5g_mosquitto_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Créer et démarrer le conteneur Mosquitto
+  ansible.builtin.command:
+    argv:
+      - docker
+      - run
+      - -d
+      - --name
+      - "{{ dn5g_mosquitto_container }}"
+      - --restart
+      - unless-stopped
+      - --user
+      - "1883:1883"
+      - --network
+      - "{{ dn5g_network }}"
+      - --ip
+      - "{{ dn5g_mosquitto_ip }}"
+      - -v
+      - /opt/reeferguard/mosquitto/config:/mosquitto/config:ro
+      - -v
+      - /opt/reeferguard/mosquitto/data:/mosquitto/data
+      - "{{ dn5g_mosquitto_image }}"
+  when: dn5g_mosquitto_inspect.rc != 0
+
+- name: Redémarrer Mosquitto si sa configuration a changé
+  ansible.builtin.command: >
+    docker restart {{ dn5g_mosquitto_container }}
+  when:
+    - dn5g_mosquitto_inspect.rc == 0
+    - dn5g_mosquitto_config.changed or not dn5g_mosquitto_passwd.stat.exists
+
+- name: Démarrer le conteneur existant si nécessaire
+  ansible.builtin.command: >
+    docker start {{ dn5g_mosquitto_container }}
+  when:
+    - dn5g_mosquitto_inspect.rc == 0
+    - not (dn5g_mosquitto_inspect.stdout | from_json)[0].State.Running
+    - not dn5g_mosquitto_config.changed
+    - dn5g_mosquitto_passwd.stat.exists
+
+- name: Vérifier l'accessibilité du broker MQTT depuis la VM
+  ansible.builtin.wait_for:
+    host: "{{ dn5g_mosquitto_ip }}"
+    port: "{{ dn5g_mosquitto_port }}"
+    timeout: 30
