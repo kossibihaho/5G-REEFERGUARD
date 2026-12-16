@@ -34,3 +34,5 @@
       Le réseau {{ dn5g_network }} existe avec un autre mode de passerelle
       ('{{ dn5g_mode.stdout | trim }}'). Le supprimer (docker network rm {{ dn5g_network }})
       puis relancer.
+- name: Déployer le broker MQTT sur dn-5g
+  ansible.builtin.import_tasks: mosquitto.yml
