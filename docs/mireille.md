@@ -1,245 +1,222 @@
-5G-REEFERGUARD
-PARTIE 2 – DÉPLOIEMENT DU CŒUR DE RÉSEAU 5G PRIVÉ AVEC OPEN5GS
+# Partie 2 : déploiement du cœur 5G privé avec Open5GS
 
-1. ENVIRONNEMENT DE TRAVAIL
+Ce document décrit comment le cœur de réseau 5G Standalone du projet 5G-REEFERGUARD a été installé,
+configuré et vérifié : MongoDB, Open5GS, les deux tranches réseau (eMBB et MIoT) et les abonnés de test.
 
-Le déploiement du cœur de réseau 5G privé a été réalisé sur une machine virtuelle Ubuntu Server 24.04.5 LTS, nommée REEFERGUARD-VM01.
+---
 
-Caractéristiques de l'environnement :
-- Système d'exploitation : Ubuntu Server 24.04.5 LTS.
-- Processeur : Intel Core i5-8300H.
-- Mémoire RAM : environ 8 Go.
-- Espace disque : environ 79 Go.
-- Adresse IP de la VM sur le réseau NAT : 10.0.2.15.
-- Plateforme de virtualisation : VirtualBox.
+## 1. Environnement de travail
 
-Les principaux composants logiciels utilisés sont :
-- Open5GS 2.8.0 : implémentation open source du cœur de réseau 5G.
-- UERANSIM : simulateur open source du réseau d'accès 5G (gNodeB) et des équipements utilisateurs (UE).
-- MongoDB 4.4.18 : base de données utilisée par Open5GS pour stocker les informations des abonnés.
-- Docker : utilisé pour exécuter MongoDB, en raison d'une incompatibilité de la version native de MongoDB avec les instructions processeur disponibles dans la machine virtuelle.
-- Open5GS WebUI : interface web utilisée pour gérer les abonnés et leurs paramètres.
+| Élément | Valeur |
+|---|---|
+| Machine virtuelle | `REEFERGUARD-VM01` (VirtualBox) |
+| Système | Ubuntu Server 24.04.5 LTS |
+| Processeur de l'hôte | Intel Core i5-8300H |
+| Mémoire | environ 8 Go |
+| Disque | environ 79 Go |
+| Adresse de la VM (réseau NAT) | `10.0.2.15` |
 
-2. INSTALLATION ET CONFIGURATION DE MONGODB
+Logiciels utilisés :
 
-L'installation native de MongoDB a rencontré une incompatibilité liée aux instructions processeur disponibles dans la machine virtuelle. L'exécution de mongod provoquait une erreur « Illegal instruction ».
+| Logiciel | Version | Rôle |
+|---|---|---|
+| Open5GS | 2.8.0 | Cœur de réseau 5G (AMF, SMF, UPF, etc.) |
+| MongoDB | 4.4.18 | Base des abonnés, exécutée dans Docker |
+| Open5GS WebUI | fournie avec Open5GS 2.8.0 | Gestion des abonnés |
+| UERANSIM | voir la partie 3 | gNodeB et UE simulés |
 
-Pour contourner cette limitation, MongoDB 4.4.18 a été déployé dans un conteneur Docker.
+> **Prérequis du banc** : sur un hôte Windows, VirtualBox doit utiliser VT-x, et non Hyper-V. Sinon, la VM
+> se fige sous charge. Voir `docs/Kossi.md`, §9.
 
-Le conteneur a été créé avec la commande suivante :
+---
 
-docker run -d --name reeferguard-mongodb --restart unless-stopped -p 27017:27017 -v reeferguard-mongo-data:/data/db mongo:4.4.18
+## 2. MongoDB dans Docker
 
-Cette configuration permet :
-- D'exécuter MongoDB dans un environnement isolé.
-- De conserver les données dans un volume Docker nommé reeferguard-mongo-data.
-- De rendre le service accessible sur le port 27017.
-- De redémarrer automatiquement le conteneur après un redémarrage de la machine.
+L'installation native de MongoDB a échoué avec l'erreur `Illegal instruction` : la version installée
+demandait des instructions que le processeur de la VM ne fournissait pas. MongoDB 4.4.18 tourne donc
+dans un conteneur Docker :
 
-La communication avec la base de données a été vérifiée à l'aide d'une commande de test de connexion MongoDB.
+```bash
+docker run -d --name reeferguard-mongodb --restart unless-stopped \
+  -p 27017:27017 -v reeferguard-mongo-data:/data/db mongo:4.4.18
+```
 
-3. INSTALLATION ET CONFIGURATION D'OPEN5GS
+Ce choix permet :
 
-Open5GS version 2.8.0 a été installé sur Ubuntu à partir de son dépôt logiciel.
+- d'isoler MongoDB du reste du système ;
+- de conserver les données dans le volume `reeferguard-mongo-data` ;
+- de rendre la base accessible sur le port 27017 ;
+- de redémarrer la base automatiquement avec la machine.
 
-Les fonctions réseau principales utilisées sont :
-- AMF (Access and Mobility Management Function) : gestion de l'enregistrement et de la mobilité des équipements utilisateurs.
-- SMF (Session Management Function) : gestion des sessions PDU.
-- UPF (User Plane Function) : traitement du trafic utilisateur.
-- AUSF (Authentication Server Function) : gestion de l'authentification.
-- UDM (Unified Data Management) : gestion des données des abonnés.
-- UDR (Unified Data Repository) : stockage et accès aux données des abonnés.
-- NRF (Network Repository Function) : découverte des fonctions réseau.
-- NSSF (Network Slice Selection Function) : sélection des tranches réseau.
+La connexion à la base a été vérifiée avec une commande de test MongoDB.
 
-Les services Open5GS nécessaires ont été démarrés et leur état de fonctionnement a été vérifié avec systemctl.
+---
 
-4. CONFIGURATION DU NETWORK SLICING
+## 3. Open5GS
 
-L'architecture a été configurée pour prendre en charge deux tranches réseau correspondant à deux catégories de services : eMBB et MIoT.
+Open5GS 2.8.0 a été installé depuis son dépôt officiel. Le rôle Ansible
+`infrastructure/ansible/roles/open5gs` reproduit cette installation, avec MongoDB et les configurations :
 
-Les paramètres de slicing utilisés sont les suivants :
+```bash
+cd infrastructure/ansible
+ansible-playbook open5gs.yml --ask-become-pass
+```
 
-- Tranche eMBB :
-  - SST : 1
-  - DNN : internet
-  - Pool IPv4 : 10.45.0.0/16
-  - Passerelle UPF : 10.45.0.1
+Fonctions du cœur utilisées :
 
-- Tranche MIoT :
-  - SST : 3
-  - DNN : miot
-  - Pool IPv4 : 10.46.0.0/16
-  - Passerelle UPF : 10.46.0.1
+| Fonction | Rôle |
+|---|---|
+| AMF | Enregistrement et mobilité des UE |
+| SMF | Gestion des sessions PDU |
+| UPF | Acheminement du trafic des utilisateurs |
+| AUSF | Authentification |
+| UDM | Gestion des données des abonnés |
+| UDR | Stockage des données des abonnés |
+| NRF | Découverte des fonctions réseau |
+| NSSF | Sélection des tranches réseau |
 
-Les fichiers de configuration concernés sont :
-- amf.yaml : configuration de l'AMF et prise en charge des S-NSSAI.
-- nssf.yaml : configuration de la sélection et de l'orientation vers les tranches réseau.
-- smf.yaml : association des S-NSSAI aux DNN et définition des pools d'adresses IP.
-- upf.yaml : configuration de l'UPF et des réseaux utilisateurs.
+L'état de chaque service a été vérifié avec `systemctl`.
 
-Le réseau eMBB utilise l'interface ogstun avec l'adresse 10.45.0.1/16.
+---
 
-Le réseau MIoT utilise une seconde interface TUN, ogstun3, avec l'adresse 10.46.0.1/16.
+## 4. Network Slicing
 
-Ces deux interfaces représentent les points de sortie des réseaux utilisateurs au niveau de l'UPF.
+Deux tranches réseau correspondent aux deux familles de services du projet :
 
-5. CONFIGURATION DE L'INTERFACE WEB OPEN5GS
+| Tranche | SST | DNN | Plage d'adresses | Passerelle (UPF) | Interface |
+|---|---|---|---|---|---|
+| eMBB (vidéo) | 1 | `internet` | `10.45.0.0/16` | `10.45.0.1` | `ogstun` |
+| MIoT (capteurs) | 3 | `miot` | `10.46.0.0/16` | `10.46.0.1` | `ogstun2` |
 
-L'interface Open5GS WebUI a été préparée à partir du code source fourni avec Open5GS.
+Ces deux interfaces sont les points de sortie des tranches au niveau de l'UPF.
 
-Elle est accessible sur le port 9999 et peut être démarrée avec les commandes suivantes :
+> **Mise à jour du 14/12** : l'interface MIoT s'appelait `ogstun3` lors du déploiement initial. Elle a été
+> renommée `ogstun2` pour s'aligner sur la partie 3 (plan d'adressage, essais et règles `tc`).
 
+Fichiers de configuration (`5g-network/open5gs/config/`) :
+
+| Fichier | Contenu |
+|---|---|
+| `amf.yaml` | PLMN 999/70, TAC 1, tranches prises en charge (S-NSSAI) |
+| `nssf.yaml` | Sélection des tranches |
+| `smf.yaml` | Association des tranches aux DNN, plages d'adresses |
+| `upf.yaml` | Réseaux des utilisateurs et interfaces de sortie |
+
+---
+
+## 5. Open5GS WebUI
+
+La WebUI est construite à partir du code source d'Open5GS et écoute sur le port 9999 :
+
+```bash
 cd ~/open5gs-2.8.0/webui
 HOSTNAME=0.0.0.0 PORT=9999 npm run dev
+```
 
-L'interface permet notamment :
-- De créer et gérer les abonnés.
-- De configurer les identifiants IMSI.
-- De renseigner les clés d'authentification K et OPc.
-- De définir les paramètres AMF.
-- D'associer les abonnés aux tranches réseau et aux DNN correspondants.
+Depuis l'hôte, on y accède par une redirection du port 9999 dans VirtualBox. Elle permet de créer les
+abonnés, de saisir leur IMSI, leurs clés K et OPc et leur champ AMF, et de les associer à leur tranche et
+à leur DNN. Détails d'installation : `docs/open5gs/WEBUI_SETUP.md`.
 
-L'accès à l'interface depuis la machine hôte est effectué à travers la redirection de port VirtualBox, sur le port 9999.
+---
 
-6. CRÉATION ET CONFIGURATION DES ABONNÉS
+## 6. Abonnés de test
 
-Deux abonnés ont été créés dans l'interface Open5GS WebUI afin de représenter les deux catégories d'équipements utilisateurs.
+| Paramètre | Abonné eMBB | Abonné MIoT |
+|---|---|---|
+| IMSI | `999700000000001` | `999700000000002` |
+| AMF | `8000` | `8000` |
+| SST | 1 | 3 |
+| DNN | `internet` | `miot` |
+| Type de session | IPv4v6 | IPv4 |
+| 5QI | 9 | 9 |
+| ARP | 8 | 8 |
 
-Abonné 1 – eMBB :
-- IMSI : 999700000000001
-- AMF : 8000
-- SST : 1
-- DNN : internet
-- Type de session : IPv4v6
-- 5QI : 9
-- ARP : 8
+Les paramètres d'authentification (K, OPc) ont été enregistrés dans la base pour permettre
+l'enregistrement des UE simulés.
 
-Abonné 2 – MIoT :
-- IMSI : 999700000000002
-- AMF : 8000
-- SST : 3
-- DNN : miot
-- Type de session : IPv4
-- 5QI : 9
-- ARP : 8
+---
 
-Les paramètres d'authentification ont également été renseignés dans la base de données afin de permettre l'enregistrement des équipements simulés.
+## 7. Premier raccordement avec UERANSIM
 
-7. CONFIGURATION DU RÉSEAU D'ACCÈS AVEC UERANSIM
+Le cœur a été testé avec un gNodeB et deux UE UERANSIM. Pour ce premier test, la configuration du
+gNodeB était la suivante :
 
-UERANSIM a été utilisé pour simuler le réseau d'accès 5G et les équipements utilisateurs.
+| Paramètre | Valeur |
+|---|---|
+| MCC / MNC | 999 / 70 |
+| NCI | `0x000000010` |
+| TAC | 1 |
+| Adresses de liaison, NGAP et GTP | `127.0.0.1` |
+| AMF | `127.0.0.5`, port 38412 |
+| Tranches déclarées | SST 1 et SST 3 |
 
-Le fichier gnb.yaml a été configuré avec les paramètres suivants :
-- MCC : 999
-- MNC : 70
-- NCI : 0x000000010
-- TAC : 1
-- Adresse de liaison du gNodeB : 127.0.0.1
-- Adresse NGAP : 127.0.0.1
-- Adresse GTP : 127.0.0.1
-- Adresse de l'AMF : 127.0.0.5
-- Port NGAP : 38412
+Commandes de lancement utilisées :
 
-Les deux S-NSSAI utilisés par les tranches eMBB et MIoT ont été déclarés dans la configuration du gNodeB.
-
-Le gNodeB a été démarré avec la commande :
-
+```bash
 sudo /opt/UERANSIM/build/nr-gnb -c 5g-network/ueransim/config/gnb.yaml
+sudo /opt/UERANSIM/build/nr-ue  -c 5g-network/ueransim/config/ue-embb.yaml
+sudo /opt/UERANSIM/build/nr-ue  -c 5g-network/ueransim/config/ue-miot.yaml
+```
 
-La procédure d'établissement de la connexion NG avec l'AMF a été réalisée avec succès. Le gNodeB a ainsi pu établir sa connexion avec le cœur de réseau Open5GS.
+La connexion NG entre le gNodeB et l'AMF s'est établie. Les deux UE se sont enregistrés et ont ouvert
+leur session PDU.
 
-8. CONFIGURATION ET ENREGISTREMENT DES ÉQUIPEMENTS UTILISATEURS
+> **Configuration actuelle** : la partie 3 place chaque UE dans son propre espace de noms réseau, relié
+> au gNodeB par le pont `br-ran` (`10.200.0.1`). Le lancement se fait avec
+> `sudo 5g-network/ueransim/ran-start.sh start`. Voir `docs/Kossi.md`.
 
-Deux équipements utilisateurs (UE) ont été configurés avec UERANSIM.
+---
 
-Le premier équipement correspond à la tranche eMBB et utilise le fichier ue-embb.yaml.
+## 8. Sessions PDU observées
 
-Le deuxième équipement correspond à la tranche MIoT et utilise le fichier ue-miot.yaml.
+Les journaux du SMF confirment l'établissement des deux sessions :
 
-Les équipements ont été lancés avec les commandes suivantes :
+| UE | SUPI | DNN | Adresse IPv4 | Interface côté UE |
+|---|---|---|---|---|
+| eMBB | `imsi-999700000000001` | `internet` | `10.45.0.3` | `uesimtun0` |
+| MIoT | `imsi-999700000000002` | `miot` | `10.46.0.3` | `uesimtun0` |
 
-sudo /opt/UERANSIM/build/nr-ue -c 5g-network/ueransim/config/ue-embb.yaml
+Le SMF gérait alors deux sessions. Ces résultats confirment :
 
-sudo /opt/UERANSIM/build/nr-ue -c 5g-network/ueransim/config/ue-miot.yaml
+- l'enregistrement des deux UE ;
+- la prise en charge des deux tranches (S-NSSAI) ;
+- l'association de chaque UE à son DNN ;
+- l'attribution d'une adresse IPv4 dans la plage de chaque tranche.
 
-Les procédures d'enregistrement auprès du réseau 5G ont abouti avec succès pour les deux équipements.
+---
 
-Les deux UE ont également réussi à établir leurs sessions PDU respectives.
+## 9. Fichiers versionnés
 
-9. VÉRIFICATION DE L'ÉTABLISSEMENT DES SESSIONS PDU
+| Fichier | Contenu |
+|---|---|
+| `5g-network/open5gs/config/amf.yaml`, `nssf.yaml`, `smf.yaml`, `upf.yaml` | Configurations du cœur |
+| `infrastructure/ansible/open5gs.yml`, `roles/open5gs/` | Déploiement automatisé |
+| `docs/open5gs/WEBUI_SETUP.md` | Installation et lancement de la WebUI |
+| `docs/open5gs/README.md`, `docs/open5gs/TESTING.md` | Documentation et tests du cœur |
 
-Les journaux du SMF ont permis de confirmer l'établissement des deux sessions PDU.
+> **Mise à jour du 14/12** : les fichiers `ue-embb.example.yaml` et `ue-miot.example.yaml` n'ont pas été
+> retenus lors de l'intégration. Les fichiers `ue-embb.yaml` et `ue-miot.yaml` restent dans le dépôt, car les
+> scripts de la partie 3 en dépendent. Leurs clés sont les valeurs de test publiques des exemples
+> d'UERANSIM et d'Open5GS : aucun secret réel n'est versionné.
 
-Les informations observées sont les suivantes :
+---
 
-- UE eMBB :
-  - SUPI : imsi-999700000000001
-  - DNN : internet
-  - Adresse IPv4 attribuée : 10.45.0.3
+## 10. État d'avancement
 
-- UE MIoT :
-  - SUPI : imsi-999700000000002
-  - DNN : miot
-  - Adresse IPv4 attribuée : 10.46.0.3
+**Opérationnel et vérifié :**
 
-Le nombre de sessions gérées par le SMF est passé à deux.
+- Open5GS 2.8.0 installé, avec un déploiement Ansible.
+- MongoDB 4.4.18 dans Docker.
+- WebUI accessible pour gérer les abonnés.
+- Tranches eMBB (SST 1, `internet`) et MIoT (SST 3, `miot`) configurées.
+- Connexion NG du gNodeB, enregistrement des deux UE, sessions PDU établies.
+- Adresses IPv4 distinctes dans la plage de chaque tranche.
+- Configurations et documentation sur GitHub.
 
-Les interfaces TUN correspondantes ont également été créées côté UERANSIM :
-- uesimtun0 : associée à l'UE eMBB, avec l'adresse 10.45.0.3/24.
-- uesimtun1 : associée à l'UE MIoT, avec l'adresse 10.46.0.3/24.
+**Plan utilisateur de bout en bout** : ce point restait à vérifier lors du déploiement initial. Il a
+depuis été validé par la partie 3 : ping, HTTP et MQTT dans les deux sens (expérience 1), flux vidéo
+jusqu'au récepteur, essai `tc` à 15 Mbit/s avec deux UE simultanés.
 
-Ces résultats confirment :
-- L'enregistrement réussi des deux équipements utilisateurs.
-- La prise en charge des deux S-NSSAI configurés.
-- L'association de chaque UE à son DNN respectif.
-- L'établissement des deux sessions PDU.
-- L'attribution d'adresses IPv4 appartenant aux pools configurés pour chaque tranche.
-
-10. ORGANISATION DES FICHIERS DU PROJET ET SAUVEGARDE GITHUB
-
-Les configurations Open5GS ont été copiées dans le dépôt du projet afin de conserver une version documentée et partageable de l'architecture déployée.
-
-Les fichiers ajoutés comprennent :
-- 5g-network/open5gs/config/amf.yaml
-- 5g-network/open5gs/config/nssf.yaml
-- 5g-network/open5gs/config/smf.yaml
-- 5g-network/open5gs/config/upf.yaml
-
-Les fichiers d'exemple UERANSIM ont également été préparés :
-- 5g-network/ueransim/config/ue-embb.example.yaml
-- 5g-network/ueransim/config/ue-miot.example.yaml
-
-Ces fichiers d'exemple utilisent des valeurs fictives pour les paramètres d'authentification. Ils doivent être complétés avec les identifiants réels des abonnés avant toute exécution.
-
-Les configurations UERANSIM contenant les paramètres d'authentification réels ont été conservées séparément dans le répertoire privé de la machine virtuelle.
-
-Une documentation relative à l'installation et au démarrage de la WebUI a été ajoutée :
-- docs/open5gs/WEBUI_SETUP.md
-
-Les modifications ont été envoyées sur la branche Git suivante :
-
-feature/partie2-open5gs-core
-
-Le push vers le dépôt GitHub a été effectué avec succès.
-
-11. ÉTAT D'AVANCEMENT ET RÉSULTATS OBTENUS
-
-À ce stade du déploiement, les éléments suivants sont opérationnels et vérifiés :
-
-- Installation d'Open5GS 2.8.0.
-- Déploiement de MongoDB 4.4.18 dans Docker.
-- Préparation et accès à l'interface Open5GS WebUI.
-- Configuration des fonctions principales du cœur 5G.
-- Configuration de deux tranches réseau : eMBB et MIoT.
-- Association des tranches aux DNN internet et miot.
-- Configuration du gNodeB avec UERANSIM.
-- Établissement de la connexion NG entre le gNodeB et l'AMF.
-- Enregistrement réussi des deux équipements utilisateurs.
-- Établissement réussi des deux sessions PDU.
-- Attribution d'adresses IPv4 distinctes aux deux équipements.
-- Sauvegarde des fichiers de configuration et de la documentation sur GitHub.
-
-Les tests réalisés confirment donc le bon fonctionnement des procédures de contrôle nécessaires à l'enregistrement des UE et à l'établissement de leurs sessions PDU.
-
-La connectivité de bout en bout du plan utilisateur et les tests de circulation du trafic entre les équipements et les réseaux externes restent à traiter dans une prochaine étape.
+**Automatisation terminée** (15/12) : le rôle `open5gs` crée `ogstun2` avec systemd-networkd, active le routage IPv4,
+limite MongoDB à `127.0.0.1` et crée les deux abonnés de test avec `open5gs-dbctl` (installé avec `mongosh`).
+Si un service `mongod` tourne déjà sur la machine, il est réutilisé à la place du conteneur MongoDB 4.4.
