@@ -22,7 +22,8 @@ Le code se trouve dans `applications/video/`.
 | Adaptation au réseau d'accès de la partie 3 (UE en espaces de noms, réseau `dn-5g`) | ✅ |
 | Code intégré dans `main` | ✅ |
 | Premier essai à travers Open5GS et UERANSIM (scénario `s1`) | ✅ le 14/12 |
-| Campagne complète (`s2`, `s4`, `s8`, `coex`) à travers la 5G | ⏳ à faire |
+| Campagne complète (`s1`, `s2`, `s4`, `s8`, `coex`, 3 répétitions) à travers la 5G | ✅ les 15 et 16/12 (section 12) |
+| Taux de livraison MIoT pendant `coex` | ⏳ à faire |
 
 ---
 
@@ -228,9 +229,10 @@ Dans `applications/video/` :
 
 ## 10. Prochaines étapes
 
-- Lancer les scénarios `s2`, `s4` et `s8` à travers la 5G, avec 3 répétitions chacun.
-- Lancer le scénario `coex` avec la partie 4.
-- Analyser les résultats et les transmettre à la partie 6 pour les expériences E2, E3 et E4.
+- ~~Lancer `s2`, `s4`, `s8` et `coex` à travers la 5G, 3 répétitions chacun~~ : fait, voir la section 12.
+- Compléter `coex` avec le taux de livraison MIoT (partie 4) et une charge MIoT qui couvre aussi la phase iPerf3.
+- Ajouter un palier au-delà de 8 flux pour trouver la limite.
+- Rejouer les essais sur la VM de référence pour l'expérience E4 (trafic partagé, slices, `tc`) avec la partie 6.
 
 ---
 
@@ -242,3 +244,152 @@ Dans `applications/video/` :
 - L'émetteur, le cœur de réseau et le récepteur partagent le processeur de la même VM.
 - Sur un hôte Windows, VirtualBox doit utiliser VT-x : en mode Hyper-V (NEM), la VM se fige sous charge et
   les mesures ne sont pas valables.
+
+---
+
+## 12. Résultats et analyse (campagne du 15-16/12/2026)
+
+### 12.1 Conditions des essais
+
+| Paramètre | Valeur |
+|---|---|
+| Machine | VM `ubuntu2` (VirtualBox), Ubuntu 26.04, 4 vCPU |
+| Chaîne 5G | Open5GS 2.8.0 + UERANSIM v3.2.7, UE eMBB dans l'espace de noms `ue-embb` (SST 1, DNN `internet`) |
+| Récepteur | conteneur `video-rx` (172.30.0.20) sur le réseau de données `dn-5g` |
+| Chemin vérifié | `check_path.sh` : paquets GTP-U vus, le trafic traverse bien gNodeB → UPF |
+| Durée | 60 s par phase (vidéo, puis iPerf3 UDP), 3 répétitions par scénario |
+| Vidéos | préparées une seule fois (H.264 CBR, MPEG-TS, 1316 octets par datagramme), envoyées sans ré-encodage |
+| iPerf3 UDP | même débit cumulé que la vidéo + 10 %, datagrammes de 1316 octets |
+| Scénario `coex` | 4 flux vidéo (comme `s4`) + 20 agents MIoT dans `ue-miot` (`run_agents.sh 20 1 60` : 1 message/s par agent pendant 60 s), courtier Mosquitto joint en 10.46.0.1 |
+
+Dossiers de résultats (sur la VM) : `applications/video/results/20261215_234015_s1`, `…_234656_s2`,
+`…_235338_s4`, `20261216_000018_s8`, `20261216_002521_coex`.
+
+### 12.2 Tableau des résultats (moyennes sur 3 répétitions)
+
+| Scénario | Flux | Débit cible (kbit/s) | Débit reçu (kbit/s) | Pertes TS estimées (%) | Interruptions | Silence max (ms) | iPerf3 (Mbit/s) | Pertes iPerf3 (%) | Gigue iPerf3 (ms) | CPU moyen vidéo (%) | CPU max vidéo (%) | CPU moyen iPerf3 (%) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `s1` | 1 | 2 000 | 2 118,7 | 0 | 0 | 129,0 (max 156,3) | 2,2 | 0 | 0,099 | 3,4 | 22,3 | 5,2 |
+| `s2` | 2 | 6 000 | 6 300,0 | 0,008 | 0 | 93,7 (max 111,4) | 6,6 | 0 | 0,176 | 6,6 | 39,0 | 10,5 |
+| `s4` | 4 | 9 500 | 10 009,8 | 0,002 | 0 | 103,3 (max 117,0) | 10,45 | 0,001 | 0,113 | 9,7 | 63,0 | 13,7 |
+| `s8` | 8 | 19 000 | 20 006,2 | 0,005 | 0 | 92,2 (max 97,5) | 20,9 | 0,075 | 0,059 | 11,1 | 44,7 | 13,6 |
+| `coex` | 4 + MIoT | 9 500 | 10 007,8 | 0,004 | 0 | 111,1 (max 117,0) | 10,45 | 0,002 | 0,164 | 7,4 | 35,3 | 13,5 |
+
+« Silence max » : moyenne des 3 répétitions du plus long silence observé sur un flux, et entre parenthèses
+la plus grande valeur. Une interruption est comptée au-delà de 500 ms de silence.
+
+Détail par répétition (valeurs brutes de `summary.csv`) :
+
+| Scénario | Rép. | Débit reçu (kbit/s) | Pertes TS (%) | Silence max (ms) | Pertes iPerf3 (%) | Gigue (ms) | CPU moy / max vidéo (%) |
+|---|---|---|---|---|---|---|---|
+| `s1` | 1 / 2 / 3 | 2 118,7 / 2 118,7 / 2 118,8 | 0 / 0 / 0 | 156,3 / 106,7 / 123,9 | 0 / 0 / 0 | 0,111 / 0,116 / 0,069 | 3,5-20 / 3,6-22 / 3,0-25 |
+| `s2` | 1 / 2 / 3 | 6 298,2 / 6 303,4 / 6 298,5 | 0,008 / 0 / 0,016 | 82,8 / 87,0 / 111,4 | 0 / 0 / 0 | 0,110 / 0,128 / 0,289 | 8,7-77 / 6,2-21 / 4,9-19 |
+| `s4` | 1 / 2 / 3 | 10 008,3 / 10 009,7 / 10 011,3 | 0,004 / 0,001 / 0,002 | 97,7 / 95,1 / 117,0 | 0 / 0,003 / 0 | 0,127 / 0,081 / 0,132 | 10,0-82 / 8,2-27 / 11,0-80 |
+| `s8` | 1 / 2 / 3 | 19 986,2 / 20 023,0 / 20 009,5 | 0,006 / 0,005 / 0,004 | 85,0 / 97,5 / 94,0 | 0,040 / 0,145 / 0,039 | 0,033 / 0,119 / 0,024 | 10,9-46 / 11,2-43 / 11,1-45 |
+| `coex` | 1 / 2 / 3 | 10 012,4 / 10 002,2 / 10 008,7 | 0,003 / 0,003 / 0,007 | 112,3 / 104,1 / 117,0 | 0 / 0 / 0,005 | 0,184 / 0,134 / 0,174 | 8,4-34 / 6,0-35 / 7,7-37 |
+
+### 12.3 Montée en charge de `s1` à `s8` (expérience E2)
+
+- **Débit** : le débit reçu suit exactement la charge, de 2,1 à 20,0 Mbit/s. Il dépasse le débit vidéo
+  cible de 5 à 6 % dans tous les scénarios, ce qui correspond à l'encapsulation MPEG-TS (l'estimation de
+  10 % faite au départ était trop haute). Les 3 répétitions sont très proches (écart-type de 0,1 à
+  19 kbit/s), donc les mesures sont reproductibles.
+- **Pertes** : les pertes estimées par le récepteur restent sous 0,02 % dans tous les essais. iPerf3, qui
+  sert de référence, ne mesure aucune perte jusqu'à `s2` et seulement 0,003 % sur une répétition de `s4`.
+  À `s8` (20,9 Mbit/s), des pertes apparaissent sur les 3 répétitions : 0,04 à 0,145 %, soit 0,075 % en
+  moyenne (de l'ordre d'une centaine de datagrammes sur environ 119 000). Elles restent très faibles, mais
+  c'est le premier palier où elles sont systématiques.
+- **Continuité** : aucune interruption (silence > 500 ms) dans aucun essai. Le plus long silence observé
+  est de 156 ms, en `s1`, ce qui reste bien en dessous du seuil.
+- **Gigue** : entre 0,02 et 0,29 ms, sans tendance liée au nombre de flux.
+- **Processeur** : la charge moyenne de la VM passe de 3,4 % (`s1`) à 11,1 % (`s8`). La VM n'est donc pas
+  saturée : les pertes de `s8` ne viennent pas d'un manque de CPU. Les pics de 77 à 82 % en `s2` et `s4`
+  sont isolés (moyenne sous 11 % sur la même répétition) et absents de `s8`. Ce sont probablement des pics
+  au démarrage des processus, sans lien avec la charge réseau (hypothèse non vérifiée).
+
+### 12.4 Coexistence avec le MIoT : `coex` contre `s4` (expérience E3)
+
+| Mesure | `s4` (vidéo seule) | `coex` (vidéo + MIoT) | Écart |
+|---|---|---|---|
+| Débit reçu (kbit/s) | 10 009,8 | 10 007,8 | -0,02 % |
+| Pertes TS estimées (%) | 0,002 | 0,004 | négligeable |
+| Interruptions | 0 | 0 | aucun |
+| Silence max moyen (ms) | 103,3 | 111,1 | +8 ms |
+| Pertes iPerf3 (%) | 0,001 | 0,002 | négligeable |
+| Gigue iPerf3 (ms) | 0,113 | 0,164 | +0,05 ms |
+| CPU moyen vidéo (%) | 9,7 | 7,4 | dans la variation normale |
+
+Avec 20 agents MIoT, **aucun effet mesurable** du trafic MIoT sur les flux vidéo : le débit, les pertes
+et la continuité sont identiques à `s4`, aux variations d'une répétition à l'autre près. La gigue est
+légèrement plus haute (+0,05 ms), mais l'écart est du même ordre que la variation entre répétitions de
+`s4` (0,081 à 0,132 ms). On ne peut donc pas l'attribuer au MIoT.
+
+Ce résultat s'explique par la charge MIoT : 20 agents à 1 message par seconde représentent quelques
+dizaines de kbit/s, moins de 1 % du débit vidéo. Il ne montre pas que les slices protègent la vidéo, car
+les deux slices ont la même priorité (voir les limites).
+
+L'effet inverse (de la vidéo sur la livraison des messages MIoT) n'est pas mesuré dans ce tableau. Il faut
+le compléter avec le taux de livraison de la partie 4 (`calcul_taux.py` ou `repN/miot.log`).
+
+### 12.5 Limites
+
+- **Une seule VM** : émetteurs, gNodeB, UE, cœur 5G, récepteur et courtier MQTT partagent les mêmes
+  4 vCPU. UERANSIM ne simule ni la propagation radio ni le partage des ressources radio. Les résultats
+  décrivent donc la pile logicielle sur la VM, pas une vraie cellule 5G, et ne doivent pas être attribués
+  automatiquement aux performances de la 5G.
+- **Ubuntu 26.04 au lieu de 24.04** : la VM de référence de l'équipe est en 24.04. Les essais ont été
+  faits sur une VM personnelle en 26.04, avec un paquet Open5GS différent (`2.8.0~resolute6`) et UERANSIM
+  recompilé (voir la section 13). La version du cœur et du RAN est la même, mais les résultats sont à
+  confirmer sur `REEFERGUARD-VM01`.
+- **Capacité du RAN** : la partie 3 a mesuré 30 Mbit/s sans perte à travers le RAN simulé
+  (`experiments/validation/capacite_ran_vtx/`, sur la VM de référence). `s8`, à 20 Mbit/s, reste en dessous
+  de cette limite. Les petites pertes vues à `s8` montrent qu'on s'en approche sur cette VM, mais le point
+  de saturation n'a pas été mesuré ici (pas de scénario au-delà de 8 flux).
+- **5QI identiques** : les deux abonnés ont le même profil QoS (5QI 9, ARP 8). Les slices SST 1 et SST 3
+  séparent logiquement le trafic, sans réserver de ressources ni donner de priorité. La différenciation
+  réelle sera testée dans E4 avec les règles `tc` de la partie 3.
+- **Scénario `coex`** :
+  - Avec `run_agents.sh 20 1 60`, les agents envoient pendant 60 s. Ils couvrent donc la phase vidéo, mais
+    pas, ou très peu, la phase iPerf3 qui suit. Les mesures iPerf3 de `coex` sont donc presque sans MIoT.
+  - Les agents publient vers 10.46.0.1 (interface `ogstun2` de l'UPF), et non vers un courtier sur `dn-5g`
+    (172.30.0.10 dans le plan d'adressage). Le trafic MIoT traverse bien la 5G, mais pas le pont `dn-5g`
+    où se trouve le goulot `tc` de E4.
+  - Mosquitto a été ouvert sans authentification (`allow_anonymous true`) pour cet essai.
+  - Une seule charge MIoT (20 agents) a été testée.
+- **Pertes estimées par le récepteur** : calculées à partir des compteurs de continuité MPEG-TS, elles sont
+  approximatives (voir 7.1). iPerf3 reste la référence pour les pertes.
+
+### 12.6 Conclusion
+
+Sur ce banc, le réseau 5G simulé transporte jusqu'à 8 flux de vidéosurveillance (20 Mbit/s) sans
+interruption, avec des pertes très faibles et une gigue inférieure à 0,3 ms. La VM reste loin de la
+saturation (CPU moyen de 11 % au maximum). Les premières pertes systématiques, encore très faibles
+(0,075 % en moyenne), apparaissent à 8 flux. Avec 20 agents MIoT en parallèle, aucun effet du MIoT sur la
+vidéo n'est mesurable. Les prochaines étapes sont :
+
+1. compléter `coex` avec le taux de livraison MIoT ;
+2. tester une charge MIoT plus forte, qui couvre aussi la phase iPerf3 ;
+3. ajouter un palier au-delà de 8 flux pour trouver la limite ;
+4. rejouer les essais sur la VM de référence pour E4 (trafic partagé, slices et `tc`).
+
+---
+
+## 13. Difficultés rencontrées
+
+La campagne a été réalisée sur une VM personnelle en **Ubuntu 26.04**, alors que les playbooks du dépôt
+visent la 24.04. Plusieurs adaptations ont été nécessaires :
+
+| Problème | Adaptation |
+|---|---|
+| Le paquet Open5GS figé (`2.8.0~noble5`) n'existe que pour la 24.04 | `open5gs_version=2.8.0~resolute6` |
+| L'ajout du PPA Open5GS échouait (clé du serveur de clés inaccessible) | PPA et clé ajoutés à la main |
+| `mongosh` absent des dépôts MongoDB pour la 26.04 | installé depuis le dépôt MongoDB de la 24.04 (`noble`) |
+| UERANSIM v3.2.7 ne compilait pas avec le compilateur récent (types `uint*_t` non déclarés) | compilation avec `CXXFLAGS="-include cstdint"` |
+| `/etc/iproute2/rt_tables` absent (déplacé dans `/usr/share/iproute2` sur 26.04) | fichier copié dans `/etc/iproute2` |
+| Mémoire insuffisante pendant l'installation et la compilation | ajout d'un fichier d'échange (swap) |
+| Mosquitto n'écoute que sur localhost par défaut : les agents de `ue-miot` ne pouvaient pas le joindre | configuration `listener 1883 0.0.0.0` et `allow_anonymous true`, agents dirigés vers 10.46.0.1 |
+
+Ces adaptations ne sont pas dans le dépôt. Pour qu'un autre membre puisse refaire les essais en 26.04, il
+faudrait les ajouter aux rôles Ansible (choix de la version selon la version d'Ubuntu, option de
+compilation d'UERANSIM). Pour Mosquitto, il faut aussi décider avec la partie 4 d'une configuration
+définitive, avec authentification.
