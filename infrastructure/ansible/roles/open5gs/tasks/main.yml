@@ -1,4 +1,120 @@
 ---
+# 1. Activation persistante du forwarding IPv4
+- name: Activer le forwarding IPv4 de manière persistante
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-reeferguard-ip-forward.conf
+    content: |
+      net.ipv4.ip_forward=1
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Appliquer sysctl
+
+- name: Appliquer immédiatement le forwarding IPv4
+  ansible.builtin.command:
+    cmd: sysctl -w net.ipv4.ip_forward=1
+  changed_when: false
+
+# 2. Préparation de MongoDB avant Open5GS
+# Un service mongod déjà actif sur la machine est réutilisé : les tâches du conteneur sont alors sautées.
+- name: Recenser les services de la machine
+  ansible.builtin.service_facts:
+
+- name: Retenir si un mongod natif est déjà actif
+  ansible.builtin.set_fact:
+    open5gs_mongod_natif: "{{ ansible_facts.services['mongod.service'].state | default('absent') == 'running' }}"
+
+- name: Vérifier que Docker est disponible
+  ansible.builtin.command:
+    cmd: docker info
+  changed_when: false
+  when: not open5gs_mongod_natif
+
+- name: Créer le volume MongoDB s'il n'existe pas
+  ansible.builtin.command:
+    argv:
+      - docker
+      - volume
+      - create
+      - "{{ open5gs_mongodb_volume }}"
+  register: open5gs_volume_cree
+  changed_when: open5gs_volume_cree.stdout == open5gs_mongodb_volume
+  when: not open5gs_mongod_natif
+
+- name: Vérifier si le conteneur MongoDB existe
+  ansible.builtin.command:
+    argv:
+      - docker
+      - container
+      - inspect
+      - "{{ open5gs_mongodb_container }}"
+  register: open5gs_conteneur_info
+  failed_when: false
+  changed_when: false
+  when: not open5gs_mongod_natif
+
+- name: Créer MongoDB uniquement si le conteneur est absent
+  ansible.builtin.command:
+    argv:
+      - docker
+      - run
+      - -d
+      - --name
+      - "{{ open5gs_mongodb_container }}"
+      - --restart
+      - unless-stopped
+      - -p
+      - "{{ open5gs_mongodb_port }}"
+      - -v
+      - "{{ open5gs_mongodb_volume }}:/data/db"
+      - "{{ open5gs_mongodb_image }}"
+  when:
+    - not open5gs_mongod_natif
+    - open5gs_conteneur_info.rc != 0
+  changed_when: true
+
+- name: Vérifier l'état du conteneur MongoDB
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - --format={{ '{{' }}.State.Running{{ '}}' }}
+      - "{{ open5gs_mongodb_container }}"
+  register: open5gs_conteneur_etat
+  changed_when: false
+  when: not open5gs_mongod_natif
+
+- name: Démarrer MongoDB s'il est arrêté
+  ansible.builtin.command:
+    argv:
+      - docker
+      - start
+      - "{{ open5gs_mongodb_container }}"
+  when:
+    - not open5gs_mongod_natif
+    - open5gs_conteneur_etat.stdout != "true"
+  changed_when: true
+
+- name: Attendre que MongoDB réponde à une commande ping
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ open5gs_mongodb_container }}"
+      - mongo
+      - --quiet
+      - --eval
+      - "db.adminCommand('ping').ok"
+  register: open5gs_mongodb_ping
+  changed_when: false
+  retries: 30
+  delay: 2
+  until:
+    - open5gs_mongodb_ping.rc == 0
+    - open5gs_mongodb_ping.stdout | trim == "1"
+  when: not open5gs_mongod_natif
+
+# 3. Installation Open5GS
 - name: Ajouter le dépôt Open5GS
   ansible.builtin.apt_repository:
     repo: "{{ open5gs_ppa }}"
@@ -12,6 +128,7 @@
     allow_downgrade: true
     lock_timeout: 300
 
+# 4. Configuration Open5GS
 - name: Installer les quatre configurations Open5GS
   ansible.builtin.copy:
     src: "{{ open5gs_config_source }}/{{ item }}.yaml"
@@ -26,6 +143,7 @@
     - smf
     - upf
   notify: Redémarrer les services Open5GS concernés
+
 - name: Créer le répertoire systemd de l'UPF
   ansible.builtin.file:
     path: /etc/systemd/system/open5gs-upfd.service.d
@@ -46,34 +164,50 @@
       CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
   notify:
     - Recharger systemd
-    - Redémarrer UPF
+    - Redémarrer les services Open5GS concernés
 
-- name: Appliquer les modifications systemd avant le démarrage des services
+# Interface de la tranche MIoT, déclarée comme le paquet Open5GS déclare ogstun (systemd-networkd).
+# force: false : des fichiers déjà présents sur la machine sont laissés tels quels.
+- name: Déclarer l’interface TUN de la tranche MIoT
+  ansible.builtin.copy:
+    dest: /etc/systemd/network/98-reeferguard-miot.netdev
+    content: |
+      [NetDev]
+      Name={{ open5gs_miot_dev }}
+      Kind=tun
+    owner: root
+    group: root
+    mode: '0644'
+    force: false
+  notify: Recharger systemd-networkd
+
+- name: Donner son adresse à l’interface de la tranche MIoT
+  ansible.builtin.copy:
+    dest: /etc/systemd/network/98-reeferguard-miot.network
+    content: |
+      [Match]
+      Name={{ open5gs_miot_dev }}
+
+      [Network]
+      Address={{ open5gs_miot_address }}
+
+      [Link]
+      RequiredForOnline=false
+    owner: root
+    group: root
+    mode: '0644'
+    force: false
+  notify: Recharger systemd-networkd
+
+- name: Activer systemd-networkd, qui crée et adresse l’interface
+  ansible.builtin.systemd:
+    name: systemd-networkd
+    enabled: true
+    state: started
+
+# 5. Appliquer les handlers avant le démarrage final
+- name: Appliquer les modifications avant le démarrage des services
   ansible.builtin.meta: flush_handlers
-
-- name: Créer le volume MongoDB s'il n'existe pas
-  ansible.builtin.command:
-    cmd: docker volume create {{ open5gs_mongodb_volume }}
-  register: mongodb_volume
-  changed_when: mongodb_volume.stdout == open5gs_mongodb_volume
-
-- name: Vérifier si le conteneur MongoDB existe
-  ansible.builtin.command:
-    cmd: docker container inspect {{ open5gs_mongodb_container }}
-  register: mongodb_container
-  failed_when: false
-  changed_when: false
-
-- name: Créer MongoDB uniquement si le conteneur est absent
-  ansible.builtin.command:
-    cmd: >-
-      docker run -d
-      --name {{ open5gs_mongodb_container }}
-      --restart unless-stopped
-      -p {{ open5gs_mongodb_port }}
-      -v {{ open5gs_mongodb_volume }}:/data/db
-      {{ open5gs_mongodb_image }}
-  when: mongodb_container.rc != 0
 
 - name: Activer et démarrer les services Open5GS
   ansible.builtin.systemd:
@@ -81,3 +215,89 @@
     enabled: true
     state: started
   loop: "{{ open5gs_services }}"
+
+# 6. Abonnés de test, avec l’outil officiel open5gs-dbctl (aussi utilisé par experiments/E0/run_e0.sh)
+- name: Vérifier si mongosh est installé
+  ansible.builtin.command:
+    cmd: mongosh --version
+  register: open5gs_mongosh
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Ajouter la clé du dépôt MongoDB (uniquement pour mongosh)
+  ansible.builtin.get_url:
+    url: "https://pgp.mongodb.com/server-{{ open5gs_mongodb_repo_series }}.asc"
+    dest: "/etc/apt/keyrings/mongodb-server-{{ open5gs_mongodb_repo_series }}.asc"
+    mode: '0644'
+  when: open5gs_mongosh.rc != 0
+
+- name: Ajouter le dépôt MongoDB
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=amd64 signed-by=/etc/apt/keyrings/mongodb-server-{{ open5gs_mongodb_repo_series }}.asc]
+      https://repo.mongodb.org/apt/ubuntu {{ ansible_distribution_release }}/mongodb-org/{{ open5gs_mongodb_repo_series }} multiverse
+    filename: "mongodb-org-{{ open5gs_mongodb_repo_series }}"
+    state: present
+  when: open5gs_mongosh.rc != 0
+
+- name: Installer mongosh, le client dont open5gs-dbctl a besoin
+  ansible.builtin.apt:
+    name: mongodb-mongosh
+    state: present
+    update_cache: true
+    lock_timeout: 300
+  when: open5gs_mongosh.rc != 0
+
+- name: Installer open5gs-dbctl à la version du cœur
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/open5gs/open5gs/{{ open5gs_dbctl_version }}/misc/db/open5gs-dbctl"
+    dest: /usr/local/bin/open5gs-dbctl
+    mode: '0755'
+
+- name: Lister les IMSI déjà enregistrés
+  ansible.builtin.command:
+    argv:
+      - mongosh
+      - --quiet
+      - "{{ open5gs_mongodb_uri }}"
+      - --eval
+      - "db.subscribers.distinct('imsi').join(' ')"
+  register: open5gs_imsi_existants
+  changed_when: false
+  check_mode: false
+  when: open5gs_mongosh.rc == 0 or not ansible_check_mode
+
+- name: Créer les abonnés de test absents
+  ansible.builtin.command:
+    argv:
+      - open5gs-dbctl
+      - "--db_uri={{ open5gs_mongodb_uri }}"
+      - add_ue_with_apn
+      - "{{ item.imsi }}"
+      - "{{ open5gs_subscriber_k }}"
+      - "{{ open5gs_subscriber_opc }}"
+      - "{{ item.apn }}"
+  loop: "{{ open5gs_subscribers }}"
+  loop_control:
+    label: "{{ item.imsi }} ({{ item.apn }})"
+  when: item.imsi not in (open5gs_imsi_existants.stdout | default('')).split()
+  changed_when: true
+
+# add_ue_with_apn crée la session sur la tranche SST 1 : on règle ensuite SST et type pour chaque abonné créé
+- name: Placer chaque abonné créé sur sa tranche et son type de session
+  ansible.builtin.command:
+    argv:
+      - mongosh
+      - --quiet
+      - "{{ open5gs_mongodb_uri }}"
+      - --eval
+      - >-
+        db.subscribers.updateOne({imsi: '{{ item.imsi }}'},
+        {$set: {'slice.0.sst': NumberInt({{ item.sst }}),
+        'slice.0.session.0.type': NumberInt({{ item.type }})}})
+  loop: "{{ open5gs_subscribers }}"
+  loop_control:
+    label: "{{ item.imsi }} : SST {{ item.sst }}"
+  when: item.imsi not in (open5gs_imsi_existants.stdout | default('')).split()   # mêmes abonnés que la tâche précédente
+  changed_when: true

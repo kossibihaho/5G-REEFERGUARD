@@ -1,12 +1,17 @@
 ---
+- name: Appliquer sysctl
+  ansible.builtin.command:
+    cmd: sysctl --system
+  changed_when: true
+
 - name: Recharger systemd
   ansible.builtin.systemd:
     daemon_reload: true
 
-- name: Redémarrer UPF
-  ansible.builtin.systemd:
-    name: open5gs-upfd
-    state: restarted
+- name: Recharger systemd-networkd
+  ansible.builtin.command:
+    cmd: networkctl reload   # crée et adresse les interfaces déclarées dans /etc/systemd/network
+  changed_when: true
 
 - name: Redémarrer les services Open5GS concernés
   ansible.builtin.systemd:

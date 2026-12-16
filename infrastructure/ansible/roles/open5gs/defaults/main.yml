@@ -8,7 +8,7 @@ open5gs_config_source: "{{ playbook_dir }}/../../5g-network/open5gs/config"
 open5gs_mongodb_container: reeferguard-mongodb
 open5gs_mongodb_image: mongo:4.4.18
 open5gs_mongodb_volume: reeferguard-mongo-data
-open5gs_mongodb_port: "27017:27017"
+open5gs_mongodb_port: "127.0.0.1:27017:27017"   # base joignable depuis la VM seulement
 
 open5gs_upf_capabilities:
   - CAP_NET_ADMIN
@@ -24,3 +24,19 @@ open5gs_services:
   - open5gs-udmd
   - open5gs-udrd
   - open5gs-pcfd
+
+# Base des abonnés : URI utilisée par mongosh et open5gs-dbctl
+open5gs_mongodb_uri: mongodb://localhost/open5gs
+open5gs_mongodb_repo_series: "8.0"   # dépôt MongoDB, utilisé seulement pour installer mongosh
+open5gs_dbctl_version: v2.8.0         # outil officiel de gestion des abonnés, même version que le cœur
+
+# Interface de la tranche MIoT (le paquet Open5GS ne crée que ogstun)
+open5gs_miot_dev: ogstun2
+open5gs_miot_address: 10.46.0.1/16
+
+# Abonnés de test : mêmes valeurs que 5g-network/ueransim/config/ue-*.yaml (clés de test, pas des secrets)
+open5gs_subscriber_k: 465B5CE8B199B49FAA5F0A2EE238A6BC
+open5gs_subscriber_opc: E8ED289DEBA952E4283B54E88E6183CA
+open5gs_subscribers:
+  - { imsi: "999700000000001", apn: internet, sst: 1, type: 3 }   # eMBB, IPv4v6
+  - { imsi: "999700000000002", apn: miot, sst: 3, type: 1 }       # MIoT, IPv4
