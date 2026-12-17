@@ -1,0 +1,2 @@
+scenario,tag,rep,nb_flux,debit_cible_kbps,debit_recu_kbps,pertes_ts_est_pct,interruptions,duree_interruptions_s,max_silence_ms,iperf_mbps,iperf_pertes_pct,iperf_gigue_ms,cpu_moy_video_pct,cpu_max_video_pct,cpu_moy_iperf_pct,agents,messages_attendus,messages_recus,taux_livraison
+s4,e3-coex-1797544887,1,4,9500,10006.4,0.002,0,0.0,204.1,10.45,0,0.778,27.6,62.0,67.2,20,3600,3600,100.00
