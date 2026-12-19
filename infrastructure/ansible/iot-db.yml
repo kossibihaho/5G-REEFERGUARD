@@ -1,0 +1,114 @@
+---
+- name: Configurer PostgreSQL pour MIoT et Kubernetes
+  hosts: local
+  become: true
+  gather_facts: false
+
+  vars:
+    db_password: "{{ lookup('ansible.builtin.env', 'REEFERGUARD_DB_PASSWORD') }}"
+    db_host_ip: "192.168.49.1"
+    minikube_subnet: "192.168.49.0/24"
+
+  tasks:
+    - name: Activer PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
+
+    - name: Verifier si l'utilisateur existe
+      ansible.builtin.command: >
+        runuser -u postgres -- psql -tAc
+        "SELECT 1 FROM pg_roles WHERE rolname='reeferguard';"
+      register: db_role
+      changed_when: false
+
+    - name: Verifier la presence du mot de passe
+      ansible.builtin.assert:
+        that:
+          - db_password | length > 0
+        fail_msg: "REEFERGUARD_DB_PASSWORD est requis."
+      when: db_role.stdout | trim != '1'
+      no_log: true
+
+    - name: Creer l'utilisateur PostgreSQL
+      ansible.builtin.command:
+        cmd: runuser -u postgres -- psql -X -v ON_ERROR_STOP=1
+        stdin: |
+          \getenv db_password REEFERGUARD_DB_PASSWORD
+          CREATE ROLE reeferguard LOGIN PASSWORD :'db_password';
+      environment:
+        REEFERGUARD_DB_PASSWORD: "{{ db_password }}"
+      when: db_role.stdout | trim != '1'
+      no_log: true
+
+    - name: Verifier si la base existe
+      ansible.builtin.command: >
+        runuser -u postgres -- psql -tAc
+        "SELECT 1 FROM pg_database WHERE datname='reeferguard';"
+      register: db_exists
+      changed_when: false
+
+    - name: Creer la base reeferguard
+      ansible.builtin.command: >
+        runuser -u postgres -- createdb -O reeferguard reeferguard
+      when: db_exists.stdout | trim != '1'
+
+    - name: Verifier les tables MIoT
+      ansible.builtin.command: >
+        runuser -u postgres -- psql -d reeferguard -tAc
+        "SELECT to_regclass('public.measurements') IS NOT NULL
+        AND to_regclass('public.alerts') IS NOT NULL;"
+      register: db_tables
+      changed_when: false
+
+    - name: Importer le schema MIoT
+      ansible.builtin.command:
+        cmd: runuser -u postgres -- psql -d reeferguard -v ON_ERROR_STOP=1
+        stdin: |
+          SET ROLE reeferguard;
+          {{ lookup('ansible.builtin.file', playbook_dir + '/../../applications/iot/schema.sql') }}
+      when: db_tables.stdout | trim != 't'
+
+    - name: Configurer les adresses d'ecoute
+      ansible.builtin.lineinfile:
+        path: /etc/postgresql/16/main/postgresql.conf
+        regexp: '^\s*#?\s*listen_addresses\s*='
+        line: "listen_addresses = '127.0.0.1,{{ db_host_ip }}'"
+        backup: true
+      notify: Restart PostgreSQL
+
+    - name: Autoriser les connexions Minikube
+      ansible.builtin.lineinfile:
+        path: /etc/postgresql/16/main/pg_hba.conf
+        regexp: '^host\s+reeferguard\s+reeferguard\s+192\.168\.49\.0/24\s+'
+        line: "host    reeferguard    reeferguard    {{ minikube_subnet }}    scram-sha-256"
+        backup: true
+      notify: Restart PostgreSQL
+
+    - name: Verifier la configuration PostgreSQL
+      ansible.builtin.command: >
+        runuser -u postgres -- psql -tAc
+        "SELECT count(*) FROM pg_hba_file_rules
+        WHERE error IS NOT NULL;"
+      register: hba_check
+      changed_when: false
+      failed_when: hba_check.stdout | trim != '0'
+
+    - name: Appliquer les modifications si necessaire
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verifier les mesures conservees
+      ansible.builtin.command: >
+        runuser -u postgres -- psql -d reeferguard -tAc
+        "SELECT COUNT(*) FROM measurements;"
+      register: measurements
+      changed_when: false
+
+    - name: Afficher le nombre de mesures
+      ansible.builtin.debug:
+        msg: "Mesures enregistrees : {{ measurements.stdout | trim }}"
+
+  handlers:
+    - name: Restart PostgreSQL
+      ansible.builtin.command: pg_ctlcluster 16 main restart
