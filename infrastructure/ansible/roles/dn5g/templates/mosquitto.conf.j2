@@ -1,0 +1,14 @@
+# Configuration MQTT - REEFERGUARD
+
+listener {{ dn5g_mosquitto_port }} 0.0.0.0
+
+persistence true
+persistence_location /mosquitto/data/
+
+max_queued_messages {{ dn5g_mosquitto_max_queued_messages }}
+
+log_dest stdout
+
+# Authentification MQTT
+allow_anonymous false
+password_file /mosquitto/config/passwd
