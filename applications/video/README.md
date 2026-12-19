@@ -1,7 +1,8 @@
 # Partie 5 : cas d'usage eMBB, vidéosurveillance du terminal
 
-> Statut : scripts testés **sans 5G** : en local (`LOCAL=1`), puis avec le récepteur Docker
-> et un faux UE dans un espace de noms. Reste à faire : l'essai sur la VM avec Open5GS + UERANSIM.
+> Statut : scripts testés sans 5G (en local, puis avec le récepteur Docker et un faux UE), puis **à travers Open5GS + UERANSIM**
+> sur la VM : premier essai `s1` le 14/12, campagne complète les 15 et 16/12 (`docs/hamza.md`, section 12).
+> Les résultats des essais E2 à E4 sont dans [`experiments/results/`](../../experiments/results/).
 
 Ce dossier simule les caméras de surveillance du terminal portuaire frigorifique.
 Les caméras sont des terminaux eMBB : elles envoient leur vidéo **vers le réseau**

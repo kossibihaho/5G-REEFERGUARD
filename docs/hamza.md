@@ -23,7 +23,7 @@ Le code se trouve dans `applications/video/`.
 | Code intégré dans `main` | ✅ |
 | Premier essai à travers Open5GS et UERANSIM (scénario `s1`) | ✅ le 14/12 |
 | Campagne complète (`s1`, `s2`, `s4`, `s8`, `coex`, 3 répétitions) à travers la 5G | ✅ les 15 et 16/12 (section 12) |
-| Taux de livraison MIoT pendant `coex` | ⏳ à faire |
+| Taux de livraison MIoT pendant `coex` | ✅ 100 % (3 600/3 600 messages, essai E3, `experiments/results/resultats_E3.csv`) |
 
 ---
 

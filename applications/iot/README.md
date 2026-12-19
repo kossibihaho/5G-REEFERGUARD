@@ -2,7 +2,7 @@
 
 Ce dossier contient les agents IoT simulés, le backend de supervision et l'API de consultation.
 
-> Statut : implémentation terminée, tests réalisés en local. Les seuils marqués **(à valider)** doivent être confirmés avec l'équipe ; le membre 6 doit être informé des choix de format, de topic et de QoS.
+> Statut : implémentation terminée, testée en local puis à travers la 5G (essais E1, E3 et E4, `experiments/results/`). API déployée dans Minikube (section 9). Les seuils marqués **(à valider)** doivent être confirmés avec l'équipe ; le membre 6 doit être informé des choix de format, de topic et de QoS.
 
 ## 1. Fichiers
 
@@ -12,6 +12,9 @@ Ce dossier contient les agents IoT simulés, le backend de supervision et l'API 
 | `run_agents.sh` | Lance plusieurs agents en parallèle pour les tests de charge. |
 | `subscriber.py` | Backend : reçoit les mesures, les enregistre, génère les alertes et détecte les terminaux silencieux. |
 | `api.py` | API FastAPI de consultation (conteneurs, mesures, alertes). |
+| `schema.sql` | Schéma PostgreSQL (tables `measurements` et `alerts`). |
+| `calcul_taux.py` | Calcul du taux de livraison à partir de la base. |
+| `Dockerfile.api`, `deploy-api.sh` | Image de l’API et déploiement dans Minikube (section 9). |
 | `requirements.txt` | Dépendances Python (`paho-mqtt`, `psycopg2-binary`, `fastapi`, `uvicorn`, `prometheus-client`). |
 
 Le mot de passe MQTT et le mot de passe PostgreSQL sont des **identifiants de laboratoire**. Ils ne sont jamais publiés dans le dépôt : ils sont passés en paramètre à l'exécution.
@@ -155,8 +158,19 @@ Le taux se calcule avec `calcul_taux.py --par-agent N --nb-agents M` (N : valeur
 | 50 | 1500 | 1500 | 100 % |
 | 100 | 3000 | 3000 | 100 % |
 
-Limite : à ce débit, le système n'est pas saturé. Ces tests ne prennent pas encore en compte le trafic passant par le réseau 5G (`uesimtun0`, partie 3), ni la latence.
+Limite : à ce débit, le système n’est pas saturé. Ces premiers tests sont en localhost ; la montée en charge à travers la 5G (`uesimtun0`, partie 3) est l’essai E1 (`experiments/results/resultats_E1.csv`). La latence n’est pas mesurée.
 
 Les scénarios de dépassement ont été vérifiés : mesures en mode `--scenario alerte`, alertes `temperature_haute`, `humidite_haute` et `terminal_silencieux` générées et enregistrées dans `alerts`.
 
 Les résultats et les logs sont à déposer dans `experiments/results/`, avec les paramètres de chaque test.
+
+## 9. Déploiement de l’API dans Minikube
+
+```bash
+applications/iot/deploy-api.sh   # construit l’image, la charge dans Minikube et applique le manifest
+```
+
+Le script crée le namespace `reeferguard`, construit l’image `reeferguard/iot-api:local` à partir de `Dockerfile.api`,
+la charge dans Minikube, demande le mot de passe PostgreSQL s’il n’existe pas encore de secret `iot-db-secret`,
+puis applique `kubernetes/deployments/iot-api.yaml`. Le service `backend-iot:8000` expose l’API et `/metrics`,
+cible de Prometheus. La base PostgreSQL est configurée par `infrastructure/ansible/iot-db.yml`.

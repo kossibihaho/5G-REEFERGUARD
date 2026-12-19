@@ -84,7 +84,7 @@ applications/video/scripts/check_path.sh        # attendu : « OK : ... paquets 
 | E3 | Coexistence IoT et vidéo |
 | E4 | Coexistence avec différenciation des services (tranches et `tc`) |
 
-Les résultats sont rangés dans [`experiments/`](experiments/).
+Les résultats sont rangés dans [`experiments/results/`](experiments/results/) ; leur analyse est dans [`analyse_resultats.md`](experiments/results/analyse_resultats.md).
 
 ## 7. Organisation du dépôt
 
@@ -113,6 +113,8 @@ Les résultats sont rangés dans [`experiments/`](experiments/).
 | [`docs/hamza.md`](docs/hamza.md) | Partie 5 : transmission vidéo eMBB |
 | [`docs/adressage-routage.md`](docs/adressage-routage.md) | Plan d'adressage et chemin du trafic |
 | [`applications/iot/README.md`](applications/iot/README.md) | Partie 4 : agents MQTT, backend et API |
+| [`applications/video/README.md`](applications/video/README.md) | Partie 5 : scripts vidéo et scénarios |
+| [`docs/ibtihal.md`](docs/ibtihal.md) | Partie 6 : intégration, supervision, QoS et campagne E1 à E4 |
 | [`repartition_des_taches/`](repartition_des_taches/) | Objectifs, livrables et critères de chaque partie |
 
 ## 9. Portée des résultats
