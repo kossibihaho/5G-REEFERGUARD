@@ -14,7 +14,7 @@ Les logs bruts (`logs_agent_*.txt`) et les sorties de tests sont conservés sur 
 | Écriture par lots (sans session persistante) | 100 | 20 000 | 12 433 | 62 % | Déconnexion du backend pendant le test |
 | U | 50 | 10 000 | 9 938 | 99,4 % | |
 | V | 75 | 15 000 | 15 000 | 100 % | |
-| X | 90 | 18 000 | 3 148 | 17 % | Charge VM à 35 : résultat non fiable, à refaire |
+| X | 90 | 18 000 | 3 148 | 17 % | Charge VM à 35 : résultat non fiable, remplacé par l’essai E1 |
 | **Après correction** | **100** | **20 000** | **20 000** | **100 %** | Lots, session persistante, file Mosquitto à 100 000 |
 
 ## Corrections apportées au backend

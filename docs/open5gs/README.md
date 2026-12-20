@@ -50,13 +50,6 @@ git clone https://github.com/kossibihaho/5G-REEFERGUARD.git
 cd 5G-REEFERGUARD
 ```
 
-Si le travail n'est pas encore fusionné dans `main`, utiliser temporairement la branche :
-
-```bash
-git checkout feature/partie2-open5gs-core
-```
-
-Après intégration, utiliser la branche principale :
 
 ```bash
 git checkout main

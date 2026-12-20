@@ -39,7 +39,7 @@ sur la VM porte une adresse locale de la VM : le noyau rejette ses paquets
 | `5g-network/ueransim/ran-netns.sh` | crée le pont `br-ran` et les espaces de noms |
 | `5g-network/ueransim/ran-start.sh` | lance le gNodeB et les UE, avec vérification de chaque étape |
 | `5g-network/ueransim/README.md` | pourquoi des espaces de noms, utilisation |
-| `infrastructure/ansible/roles/ueransim`, `ueransim.yml` | installation d'UERANSIM à version figée |
+| `infrastructure/ansible/roles/ueransim` | installation d’UERANSIM à version figée (appelé par `ran.yml`) |
 | `infrastructure/ansible/roles/dn5g`, `ran.yml` | réseau Docker `dn-5g` et enchaînement des rôles |
 | `docs/adressage-routage.md` | plan d'adressage et chemin du trafic |
 | `experiments/E0/run_e0.sh` | essai d'enregistrement massif d'UE (résultats agrégés dans `resultats_E0.csv`, pièces justificatives dans `preuves/`) |

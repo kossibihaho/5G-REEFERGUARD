@@ -2,7 +2,7 @@
 
 Ce dossier contient les agents IoT simulés, le backend de supervision et l'API de consultation.
 
-> Statut : implémentation terminée, testée en local puis à travers la 5G (essais E1, E3 et E4, `experiments/results/`). API déployée dans Minikube (section 9). Les seuils marqués **(à valider)** doivent être confirmés avec l'équipe ; le membre 6 doit être informé des choix de format, de topic et de QoS.
+> Statut : implémentation terminée, testée en local puis à travers la 5G (essais E1, E3 et E4, `experiments/results/`). API déployée dans Minikube (section 9).
 
 ## 1. Fichiers
 
@@ -70,9 +70,9 @@ Base `reeferguard` sur PostgreSQL 16, deux tables :
 
 | Règle | Seuil | Statut |
 |---|---|---|
-| Température trop haute | > -15 °C | (à valider) |
-| Humidité trop haute | > 90 % | (à valider) |
-| Terminal silencieux | aucun message depuis 60 s | (à valider) |
+| Température trop haute | > -15 °C | retenu |
+| Humidité trop haute | > 90 % | retenu |
+| Terminal silencieux | aucun message depuis 60 s | retenu |
 | Porte ouverte | enregistrée dans `measurements` (`door_open`), pas d'alerte | — |
 
 Les seuils sont des paramètres (`TEMP_MAX`, `HUM_MAX` dans `subscriber.py`, `--silence-seconds` en ligne de commande).
@@ -130,7 +130,7 @@ Machine : VM Ubuntu, 6 processeurs. Chaque agent envoie 200 messages (intervalle
 |---|---|---|---|---|
 | 50 | 10 000 | 9 938 | 99,4 % | |
 | 75 | 15 000 | 15 000 | 100 % | |
-| 90 | 18 000 | 3 148 | 17 % | Charge de la VM très élevée (35), résultat non fiable, à refaire |
+| 90 | 18 000 | 3 148 | 17 % | Charge de la VM très élevée (35), résultat non fiable, remplacé par l’essai E1 |
 | 100 (avant correction) | 20 000 | 12 636 | 63 % | Un commit par message, Mosquitto jette des messages |
 | 100 (session non persistante) | 20 000 | 12 433 | 62 % | Déconnexion du backend pendant le test |
 | **100 (après correction)** | **20 000** | **20 000** | **100 %** | Écriture par lots, session persistante, file Mosquitto agrandie |
@@ -145,7 +145,7 @@ Corrections apportées au backend après le test de Joel :
 - si un lot échoue malgré tout, il est réécrit message par message : seul le message fautif est perdu ;
 - reconnexion automatique à PostgreSQL : le lot en cours est conservé pendant une coupure de la base.
 
-Le point de saturation n'a pas été atteint à 100 agents après correction : il se situe au-delà sur cette machine. Le résultat à 90 agents est à refaire.
+Le point de saturation n'a pas été atteint à 100 agents après correction : il se situe au-delà sur cette machine. La montée en charge a ensuite été refaite à travers la 5G dans l’essai E1 : 100 % de livraison jusqu’à 300 agents.
 
 Le taux se calcule avec `calcul_taux.py --par-agent N --nb-agents M` (N : valeur de `--count`, M : nombre d’agents lancés). Sans ces options, le script prend la plus grande séquence reçue comme nombre envoyé et ne voit pas la perte des derniers messages.
 

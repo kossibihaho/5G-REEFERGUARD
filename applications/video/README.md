@@ -125,7 +125,7 @@ les pertes viennent probablement de la VM et non du réseau simulé.
 - `repN/receiver_summary.json`, `repN/iperf_udp.json`, `repN/cpu_*.csv`, `repN/ffmpeg_*.log` ;
 - `summary.csv` : une ligne par répétition.
 
-Les résultats retenus pour le rapport seront copiés dans `experiments/results/` (partie 6).
+Les résultats retenus pour le rapport sont regroupés dans `experiments/results/` (partie 6).
 
 ## 7. Supervision (partie 6)
 
@@ -134,15 +134,15 @@ Les résultats retenus pour le rapport seront copiés dans `experiments/results/
 `video_ts_lost_estimated_total`, `video_interruptions_total`,
 `video_interruption_seconds_total`, `video_max_gap_seconds`, `video_last_packet_age_seconds`,
 avec les labels `camera` et `port`. Pendant un essai, l'adresse est `172.30.0.20:8080`
-sur `dn-5g` ; la cible `video:8080` du fichier Prometheus est à confirmer avec la partie 6.
+sur `dn-5g` ; Prometheus le lit par la cible `video` (`host.minikube.internal:8080`).
 
-## 8. Hypothèses à valider avec l'équipe
+## 8. Choix retenus avec l’équipe
 
-- **Partie 3** : l'adresse 172.30.0.20 du récepteur sur `dn-5g` (172.30.0.10 est le courtier MQTT).
-- **Partie 4** : la commande exacte pour lancer les agents MIoT pendant le scénario `coex`
+- **Partie 3** : le récepteur est en 172.30.0.20 sur `dn-5g` (172.30.0.10 est le courtier MQTT).
+- **Partie 4** : pendant `coex`, les agents MIoT sont lancés avec `run_agents.sh`
   (dans `ue-miot`, ou dans `ue-embb` pour la configuration A de l'essai E4). Les pertes MIoT
   sont mesurées côté partie 4 (`subscriber.py`).
-- **Partie 6** : le port 8080 et le nom de la cible Prometheus.
+- **Partie 6** : le récepteur expose `/metrics` sur le port 8080, cible Prometheus `video` (`host.minikube.internal:8080`).
 - Les débits des caméras sont des ordres de grandeur pour des caméras IP H.264,
   pas des valeurs imposées par un cahier des charges.
 

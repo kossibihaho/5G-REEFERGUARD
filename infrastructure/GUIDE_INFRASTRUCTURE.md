@@ -188,7 +188,7 @@ Ordre	Opération	Guide à consulter
 4	Accéder à Ubuntu et récupérer le dépôt	Section 6
 5	Configurer Ubuntu automatiquement	Guide Ansible
 6	Vérifier les installations	Section 8
-7	Déployer les composants 5G et applicatifs	Guides spécifiques à venir
+7	Déployer les composants 5G et applicatifs	README.md (section 5) et docs/ par partie
 8	Réaliser les tests et mesures QoS	Documentation des tests
 
 Consigne finale : chaque membre doit commencer par ce guide principal, puis consulter le guide spécialisé indiqué à chaque étape. Cela permet à toute l'équipe de suivre la même procédure sans se perdre dans les différents dossiers du dépôt.

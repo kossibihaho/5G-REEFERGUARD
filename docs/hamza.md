@@ -217,22 +217,22 @@ Dans `applications/video/` :
 
 ---
 
-## 9. Points à valider avec l'équipe
+## 9. Points validés avec l’équipe
 
 | Avec | Point |
 |---|---|
-| Partie 3 | L'adresse `172.30.0.20` du récepteur sur `dn-5g` (utilisée avec succès le 14/12) |
-| Parties 4 et 6 | L'emplacement du courtier MQTT, et la commande exacte pour lancer les agents MIoT pendant `coex` |
-| Partie 6 | Le port 8080 et le nom de la cible Prometheus |
+| Partie 3 | Récepteur en `172.30.0.20` sur `dn-5g` |
+| Parties 4 et 6 | Courtier MQTT en `172.30.0.10` sur `dn-5g`, agents lancés avec `run_agents.sh` dans l’UE MIoT (ou eMBB pour la configuration A de E4) |
+| Partie 6 | Port 8080, cible Prometheus `video` (`host.minikube.internal:8080`) |
 
 ---
 
-## 10. Prochaines étapes
+## 10. Suites données
 
 - ~~Lancer `s2`, `s4`, `s8` et `coex` à travers la 5G, 3 répétitions chacun~~ : fait, voir la section 12.
-- Compléter `coex` avec le taux de livraison MIoT (partie 4) et une charge MIoT qui couvre aussi la phase iPerf3.
-- Ajouter un palier au-delà de 8 flux pour trouver la limite.
-- Rejouer les essais sur la VM de référence pour l'expérience E4 (trafic partagé, slices, `tc`) avec la partie 6.
+- Taux de livraison et délai MIoT pendant la coexistence : faits dans l’essai E3 de la campagne finale (19/12).
+- Capacité du lien au-delà de 8 flux : mesurée par B0 (sans perte notable jusqu’à 60 Mbit/s).
+- E2 à E4 rejoués sur la VM de référence le 19/12 (`experiments/results/analyse_resultats.md`).
 
 ---
 
