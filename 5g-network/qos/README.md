@@ -36,6 +36,7 @@ Video 30 Mbit/s offerte dans un goulot de 10 Mbit/s, 50 messages/s de 200 octets
 
 Ce test valide le script. Validation sur la chaine 5G complete (2 UE, RATE=10, IOT_RATE=2) :
 docs/Kossi.md (section 8.3) et experiments/validation/tc_e4/.
+Campagne finale (19/12, RATE=10, IOT_RATE=2, configurations A, B et C) : experiments/results/resultats_E4.csv.
 
 ## Limites
 

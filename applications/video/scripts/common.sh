@@ -46,7 +46,7 @@ rx_run() {
   if [[ "$LOCAL" == "1" ]]; then
     python3 "$VIDEO_DIR/receiver.py" "${@//\/out/$out}"
   else
-    docker run --rm --name "$RX_CONTAINER" --network "$DN_NET" --ip "$RX_IP" \
+    docker run --rm --name "$RX_CONTAINER" --network "$DN_NET" --ip "$RX_IP" -p "$METRICS_PORT:$METRICS_PORT" \
       -u "$(id -u):$(id -g)" -v "$out:/out" "$RX_IMAGE" "$@"
   fi
 }

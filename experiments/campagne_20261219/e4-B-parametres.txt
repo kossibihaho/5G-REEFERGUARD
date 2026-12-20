@@ -1,0 +1,1 @@
+date=2026-12-19T21:33:18+00:00 essai=E4-B tc=shared agents=50@ue-miot cameras=8(s8) rep=1

@@ -29,4 +29,4 @@ Les logs bruts (`logs_agent_*.txt`) et les sorties de tests sont conservés sur 
 
 - Les tests de ce document sont faits en localhost, sur une seule VM : broker, backend, base et agents partagent les 6 processeurs.
 - Le point de saturation n’a pas été atteint à 100 agents après correction : il dépend du matériel.
-- La montée en charge à travers le réseau 5G (UE MIoT, `uesimtun0`) a été faite ensuite dans l’essai E1 : 10 à 100 agents, 100 % de livraison (`resultats_E1.csv`, `analyse_resultats.md`).
+- La montée en charge à travers le réseau 5G (UE MIoT, `uesimtun0`) a été faite ensuite dans l’essai E1 (campagne du 19/12) : 10 à 300 agents, 100 % de livraison (`resultats_E1.csv`, `analyse_resultats.md`).

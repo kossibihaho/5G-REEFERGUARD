@@ -1,0 +1,2 @@
+scenario,tag,rep,nb_flux,debit_cible_kbps,debit_recu_kbps,pertes_ts_est_pct,interruptions,duree_interruptions_s,max_silence_ms,iperf_mbps,iperf_pertes_pct,iperf_gigue_ms,cpu_moy_video_pct,cpu_max_video_pct,cpu_moy_iperf_pct
+s8,e3-coex,1,8,19000,9419.2,17.096,0,0.0,244.0,20.9,54.302,1.324,42.4,96.0,72.7

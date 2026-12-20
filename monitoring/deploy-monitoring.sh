@@ -76,7 +76,7 @@ echo "Monitoring deployment completed!"
 echo "========================================"
 
 echo "Prometheus access:"
-echo "kubectl port-forward --address 0.0.0.0 svc/prometheus 9090:9090 -n $NAMESPACE"
+echo "kubectl port-forward --address 0.0.0.0 svc/prometheus 9091:9090 -n $NAMESPACE   (9090 est pris par Open5GS)"
 
 echo "Grafana access:"
 echo "kubectl port-forward --address 0.0.0.0 svc/grafana 3000:3000 -n $NAMESPACE"

@@ -35,7 +35,7 @@ def build_message(agent_id, container_id, sequence, scenario):
         "container_id": container_id,
         "agent_id": agent_id,
         "sequence": sequence,
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
         "temperature": temperature,
         "humidity": humidity,
         "reefer_status": "on",

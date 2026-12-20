@@ -6,7 +6,7 @@ import json
 import queue
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import paho.mqtt.client as mqtt
 import psycopg2
@@ -23,7 +23,7 @@ BATCH_DELAY = 0.5
 INSERT_MEASUREMENTS_SQL = """
     INSERT INTO measurements
         (message_id, container_id, agent_id, sequence, measured_at,
-         temperature, humidity, reefer_status, door_open)
+         temperature, humidity, reefer_status, door_open, received_at)
     VALUES %s
     ON CONFLICT (message_id) DO NOTHING
     RETURNING message_id
@@ -67,6 +67,8 @@ def parse_message(payload):
         "humidity": float(data["humidity"]),
         "reefer_status": str(data["reefer_status"]),
         "door_open": bool(data["door_open"]),
+        # Heure de réception par le backend (avant la mise en lot), pour mesurer le délai réel
+        "received_at": datetime.now(timezone.utc),
     }
     # Limites de schema.sql : un seul champ hors limites ferait échouer tout le lot à l’écriture
     for champ, taille in (("message_id", 64), ("container_id", 32), ("agent_id", 32), ("reefer_status", 8)):
@@ -104,7 +106,7 @@ def flush(conn, batch):
         rows = [(
             d["message_id"], d["container_id"], d["agent_id"], d["sequence"],
             d["measured_at"], d["temperature"], d["humidity"],
-            d["reefer_status"], d["door_open"],
+            d["reefer_status"], d["door_open"], d["received_at"],
         ) for d in batch]
         with conn.cursor() as cur:
             # Un seul INSERT pour tout le lot ; RETURNING donne les lignes vraiment nouvelles

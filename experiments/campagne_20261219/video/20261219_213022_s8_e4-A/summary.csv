@@ -1,0 +1,2 @@
+scenario,tag,rep,nb_flux,debit_cible_kbps,debit_recu_kbps,pertes_ts_est_pct,interruptions,duree_interruptions_s,max_silence_ms,iperf_mbps,iperf_pertes_pct,iperf_gigue_ms,cpu_moy_video_pct,cpu_max_video_pct,cpu_moy_iperf_pct
+s8,e4-A,1,8,19000,9257.9,16.541,0,0.0,368.9,20.9,54.033,1.018,41.8,71.0,47.2

@@ -1,0 +1,6 @@
+palier,ue_demandes,ue_enregistres,sessions_pdu,delai_dernier_ue_s,cause_arret,cpu_moy_pct,cpu_max_pct,mem_max_mo,rejets,amf_enregistres,smf_sessions,retransmissions,abandons
+10,10,10,10,4,complet,25,45,1905,0,10,10,0,0
+25,25,25,25,4,complet,29,61,1865,0,25,25,0,0
+50,50,50,50,6,complet,36,66,1876,0,50,50,0,0
+100,100,97,97,11,stagnation,29,78,1923,0,97,97,0,0
+200,200,198,198,24,stagnation,35,95,2092,0,198,198,0,0

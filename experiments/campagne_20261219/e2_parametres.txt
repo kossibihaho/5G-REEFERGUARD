@@ -1,0 +1,1 @@
+date=2026-12-19T20:45:46+00:00 essai=E2 tc=off ue=ue-embb duree=60s rep=1

@@ -34,3 +34,6 @@ Thumbs.db
 
 # Essai E0 : sorties brutes regenerables avec run_e0.sh
 experiments/E0/runs/
+
+# Journaux locaux des agents MIoT (run_agents.sh)
+applications/iot/logs_agent_*.txt

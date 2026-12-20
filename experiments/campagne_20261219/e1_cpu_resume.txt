@@ -1,0 +1,6 @@
+E1 10 agents : moyen 22 % | p95 27 % | max 98 % | 5 premieres s : 98 20 23 18 23 
+E1 25 agents : moyen 26 % | p95 34 % | max 100 % | 5 premieres s : 98 100 34 17 25 
+E1 50 agents : moyen 31 % | p95 74 % | max 100 % | 5 premieres s : 99 99 100 99 30 
+E1 100 agents : moyen 39 % | p95 100 % | max 100 % | 5 premieres s : 98 100 100 100 100 
+E1 200 agents : moyen 52 % | p95 100 % | max 100 % | 5 premieres s : 98 100 100 99 100 
+E1 300 agents : moyen 62 % | p95 100 % | max 100 % | 5 premieres s : 98 100 100 100 100 

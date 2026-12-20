@@ -35,6 +35,20 @@ Run `20261214_170726`, cadence 100 ms.
 
 Aucun rejet ni retransmission ; l'AMF et le SMF comptent les mêmes UE que UERANSIM.
 
+## Campagne finale (19/12/2026)
+
+Run `20261219_201142`, cadence 100 ms, dépôt `8a2200b` (preuves : `preuves/vtx_20261219_201142/`). Ce sont les résultats du rapport (§4.2).
+
+| UE demandés | Enregistrés | Sessions PDU | CPU moyen / max (%) | Mémoire max (Mo) | Observation |
+|---|---|---|---|---|---|
+| 10 | 10 | 10 | 25 / 45 | 1 905 | complet |
+| 25 | 25 | 25 | 29 / 61 | 1 865 | complet |
+| 50 | 50 | 50 | 36 / 66 | 1 876 | complet |
+| 100 | 97 | 97 | 29 / 78 | 1 923 | 3 UE bloqués en service limité |
+| 200 | 198 | 198 | 35 / 95 | 2 092 | 2 UE bloqués en service limité |
+
+Aucun rejet ni retransmission ; l’AMF et le SMF comptent les mêmes UE que UERANSIM.
+
 ## Lecture
 
 - Jusqu'à 50 UE, tous les UE s'enregistrent et ouvrent leur session PDU.
@@ -54,6 +68,7 @@ Ses résultats ont été retirés du dépôt ; la cause est décrite dans `docs/
 ## Pièces justificatives (`preuves/`)
 
 - `vtx_20261214_170726/` : résumé par palier (`resume.csv`) et paramètres de l'essai (`parametres.txt`).
+- `vtx_20261219_201142/` : même contenu pour la campagne finale du 19/12.
 
 ## Non conservé
 

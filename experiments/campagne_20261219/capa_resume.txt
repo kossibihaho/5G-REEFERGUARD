@@ -1,0 +1,27 @@
+== palier 2M
+[20:02:20] iPerf3 UDP 2M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 2.00 Mbit/s | pertes 0/5699 (0.000 %) | gigue 0.356 ms
+== palier 5M
+[20:02:53] iPerf3 UDP 5M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 5.00 Mbit/s | pertes 0/14248 (0.000 %) | gigue 0.879 ms
+== palier 10M
+[20:03:25] iPerf3 UDP 10M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 10.00 Mbit/s | pertes 0/28495 (0.000 %) | gigue 0.254 ms
+== palier 15M
+[20:03:58] iPerf3 UDP 15M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 15.00 Mbit/s | pertes 0/42743 (0.000 %) | gigue 0.098 ms
+== palier 20M
+[20:04:30] iPerf3 UDP 20M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 20.00 Mbit/s | pertes 0/56990 (0.000 %) | gigue 0.189 ms
+== palier 30M
+[20:05:03] iPerf3 UDP 30M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 30.00 Mbit/s | pertes 0/85485 (0.000 %) | gigue 0.413 ms
+== palier 40M
+[20:08:21] iPerf3 UDP 40M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 40.00 Mbit/s | pertes 0/113981 (0.000 %) | gigue 0.442 ms
+== palier 50M
+[20:08:53] iPerf3 UDP 50M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 50.00 Mbit/s | pertes 25/142474 (0.018 %) | gigue 0.119 ms
+== palier 60M
+[20:09:26] iPerf3 UDP 60M pendant 30s : ue-embb -> 172.30.0.20:5201
+débit 60.00 Mbit/s | pertes 0/170970 (0.000 %) | gigue 0.209 ms

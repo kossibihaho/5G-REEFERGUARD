@@ -78,13 +78,14 @@ applications/video/scripts/check_path.sh        # attendu : « OK : ... paquets 
 
 | Essai | Description |
 |---|---|
+| B0 | Capacité du lien simulé (2 à 60 Mbit/s) |
 | E0 | Enregistrement massif d'UE |
-| E1 | Trafic IoT seul (10 à 100 agents) |
+| E1 | Trafic IoT seul (10 à 300 agents) |
 | E2 | Trafic vidéo seul (1, 2, 4 et 8 flux) |
-| E3 | Coexistence IoT et vidéo |
-| E4 | Coexistence avec différenciation des services (tranches et `tc`) |
+| E3 | Coexistence IoT et vidéo au goulot partagé de 10 Mbit/s |
+| E4 | Différenciation : A trafic partagé, B tranches seules, C tranches et priorité `tc` |
 
-Les résultats sont rangés dans [`experiments/results/`](experiments/results/) ; leur analyse est dans [`analyse_resultats.md`](experiments/results/analyse_resultats.md).
+Campagne finale du 19/12/2026 (une répétition par essai) : résultats dans [`experiments/results/`](experiments/results/), analyse dans [`analyse_resultats.md`](experiments/results/analyse_resultats.md), données brutes dans [`experiments/campagne_20261219/`](experiments/campagne_20261219/), procédure dans [`experiments/GUIDE_CAMPAGNE.md`](experiments/GUIDE_CAMPAGNE.md).
 
 ## 7. Organisation du dépôt
 

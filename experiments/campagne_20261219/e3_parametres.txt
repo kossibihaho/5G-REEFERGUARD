@@ -1,0 +1,1 @@
+date=2026-12-19T21:05:14+00:00 essai=E3 tc=shared RATE=10 agents=50 cameras=8(s8) rep=1

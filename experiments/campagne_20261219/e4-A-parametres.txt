@@ -1,0 +1,1 @@
+date=2026-12-19T21:30:19+00:00 essai=E4-A tc=shared agents=50@ue-embb cameras=8(s8) rep=1

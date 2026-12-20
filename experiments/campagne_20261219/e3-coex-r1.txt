@@ -1,0 +1,9 @@
+Agents            : 50 avec au moins un message enregistré
+Messages envoyés  : 6500
+Messages reçus    : 6500
+Taux de livraison : 100.00%
+ recus | delai_moy_ms | delai_p95_ms 
+-------+--------------+--------------
+  6500 |         5773 |        44511
+(1 row)
+

@@ -1,0 +1,10 @@
+Agents            : 300 avec au moins un message enregistré
+Messages envoyés  : 18000
+Messages reçus    : 18000
+Taux de livraison : 100.00%
+ recus | delai_moy_ms | delai_p95_ms 
+-------+--------------+--------------
+ 18000 |           18 |           29
+(1 row)
+
+CPU max : 100 %

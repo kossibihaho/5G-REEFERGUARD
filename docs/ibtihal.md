@@ -146,7 +146,7 @@ kubectl get pods,svc -n reeferguard
 ### Accès à Prometheus
 
 ```bash
-kubectl port-forward --address 0.0.0.0 -n reeferguard svc/prometheus 9090:9090
+kubectl port-forward --address 0.0.0.0 -n reeferguard svc/prometheus 9091:9090   # 9090 est déjà pris par Open5GS sur la VM
 ```
 
 ### Accès à Grafana
@@ -159,18 +159,21 @@ Ces commandes sont destinées à l'environnement de laboratoire. Le broker MQTT,
 
 ## 8. Campagne expérimentale
 
-Les expérimentations permettent d'évaluer les performances de l'architecture intégrée.
+Campagne finale du 19/12/2026, une répétition par essai (procédure : `experiments/GUIDE_CAMPAGNE.md`, données brutes : `experiments/campagne_20261219/`).
 
 | Expérience | Objectif | Résultat principal |
 |---|---|---|
-| E0 | Enregistrement massif des UE | Résultats de la partie 3 |
-| E1 | Montée en charge MIoT | 100 agents, 100 % de livraison |
-| E2 | Montée en charge eMBB | 8 caméras, 20,015 Mbps reçus |
-| E3 | Coexistence MIoT et eMBB | 20 agents et 4 caméras, 100 % de livraison MIoT |
-| E4 | Différenciation QoS | Aucun rejet dans la file prioritaire MIoT |
+| B0 | Capacité du lien simulé | 60 Mbit/s sans perte notable, limite : le processeur |
+| E0 | Enregistrement massif des UE | 198 UE sur 200, sans rejet |
+| E1 | Montée en charge MIoT | 300 agents, 100 % de livraison, délai moyen de 6 à 18 ms |
+| E2 | Montée en charge eMBB | 8 caméras, 19,99 Mbit/s reçus, 0 % de perte iPerf3 |
+| E3 | Coexistence MIoT et eMBB | 50 agents et 8 caméras au goulot de 10 Mbit/s : 100 % de livraison, délai moyen de 5,8 s |
+| E4 | Différenciation QoS | Délai MIoT : 8,5 s (A), 5,9 s (B), 5 ms (C) ; débit vidéo inchangé |
 
 Les résultats détaillés sont disponibles dans :
 
+- `experiments/results/resultats_B0_capacite.csv`
+- `experiments/E0/resultats_E0.csv`
 - `experiments/results/resultats_E1.csv`
 - `experiments/results/resultats_E2.csv`
 - `experiments/results/resultats_E3.csv`
@@ -179,15 +182,13 @@ Les résultats détaillés sont disponibles dans :
 
 ## 9. Différenciation QoS
 
-Les règles Linux tc développées dans la partie 3 ont été utilisées pour comparer trois configurations :
+Les règles Linux tc de la partie 3 (`5g-network/qos/tc-e4.sh`) créent un goulot de 10 Mbit/s et comparent trois configurations :
 
-- Off : absence de limitation artificielle.
-- Shared : file d'attente commune limitée à 8 Mbps.
-- Prio : limitation à 8 Mbps, avec 2 Mbps garantis au trafic MIoT et 6 Mbps au trafic eMBB.
+- A, trafic partagé : file commune, agents MIoT dans l’UE eMBB.
+- B, tranches seules : file commune, agents MIoT dans l’UE MIoT.
+- C, tranches et priorité : agents dans l’UE MIoT, 2 Mbit/s garantis et priorité à la classe MIoT.
 
-L'expérience confirme le fonctionnement de la classification et de la priorisation du trafic. Aucun rejet n'est observé dans la file prioritaire MIoT.
-
-Le taux de livraison MQTT reste de 100 % dans les trois configurations. Une amélioration de ce taux grâce à la priorisation n'est donc pas démontrée.
+La livraison MQTT reste de 100 % partout (TCP et QoS 1 retransmettent). La différence porte sur le délai : 8,5 s en A, 5,9 s en B et 5 ms en C, et iPerf3 mesure 26 %, 38 % puis 0 % de pertes MIoT. En C, la classe MIoT ne rejette aucun paquet et la vidéo garde le même débit (environ 9,3 Mbit/s). Les tranches seules ne suffisent pas : il faut la priorité tc en plus.
 
 ## 10. Difficultés rencontrées et solutions
 

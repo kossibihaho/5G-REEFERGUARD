@@ -1,93 +1,90 @@
-# Analyse des résultats expérimentaux — 5G-REEFERGUARD
+# Analyse des résultats : campagne finale du 19/12/2026
 
-## 1. Environnement expérimental
+Ces résultats sont ceux du chapitre 4 du rapport. Ils remplacent ceux de la campagne des 16 et 17/12 (goulot à 8 Mbit/s, sans configuration B), qui restent consultables dans l’historique Git.
 
-Les essais ont été réalisés sur une VM Ubuntu 24.04 disposant de 4 vCPU et de 8 Go de RAM, avec une architecture intégrant Open5GS, UERANSIM, Docker, Kubernetes, Prometheus et Grafana.
+## 1. Plateforme
 
-## 2. E1 — Montée en charge MIoT
+| Élément | Valeur |
+|---|---|
+| VM | Ubuntu 24.04 (noyau 6.8.0-155), 4 vCPU, 8 Go (7,9 Go utilisables), VirtualBox en VT-x |
+| Cœur 5G | Open5GS 2.8.0, MongoDB 4.4.18 |
+| RAN simulé | UERANSIM v3.2.7 (commit 1d1e154) |
+| Version du dépôt | commit `8a2200b` |
+| Répétitions | **une seule par essai** (le plan d’évaluation en prévoyait trois) |
 
-| Agents | Messages attendus | Messages reçus | Livraison |
-|---:|---:|---:|---:|
-| 10 | 600 | 600 | 100 % |
-| 25 | 1 500 | 1 500 | 100 % |
-| 50 | 3 000 | 3 000 | 100 % |
-| 100 | 6 000 | 6 000 | 100 % |
+Données brutes : [`experiments/campagne_20261219/`](../campagne_20261219/). Procédure : [`experiments/GUIDE_CAMPAGNE.md`](../GUIDE_CAMPAGNE.md).
 
-Chaque agent transmet un message par seconde pendant environ 60 secondes.
+## 2. B0 : capacité du lien simulé (`resultats_B0_capacite.csv`)
 
-Les résultats montrent que l'architecture supporte jusqu'à 100 agents IoT simultanés derrière un UE MIoT, sans perte de messages enregistrés. Le seuil de saturation n'a pas été atteint dans ces conditions.
+iPerf3 UDP depuis l’UE eMBB, 30 s par palier, datagrammes de 1 316 octets, sans `tc`.
 
-## 3. E2 — Montée en charge eMBB
+| Débit demandé (Mbit/s) | 2 | 5 | 10 | 15 | 20 | 30 | 40 | 50 | 60 |
+|---|---|---|---|---|---|---|---|---|---|
+| Pertes (%) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0,018 | 0 |
+| CPU max (%) | 52 | 58 | 66 | 74 | 79 | 84 | 86 | 88 | 91 |
 
-| Flux | Débit reçu (Mbps) | Pertes UDP (%) | Gigue (ms) | Interruptions | CPU moyen (%) |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 2,118 | 0 | 0,621 | 0 | 19,3 |
-| 2 | 6,299 | 0 | 0,302 | 0 | 18,9 |
-| 4 | 10,010 | 0,042 | 0,189 | 0 | 21,8 |
-| 8 | 20,015 | 0,164 | 0,538 | 0 | 31,2 |
+Le lien transporte jusqu’à 60 Mbit/s sans perte notable, avec une gigue inférieure à 1 ms. La limite du banc est le processeur de la VM, pas le lien.
 
-L'augmentation du nombre de flux entraîne une augmentation globale de la consommation CPU et des pertes UDP mesurées par iPerf3.
+## 3. E0 : enregistrement d’UE (`experiments/E0/resultats_E0.csv`, run `20261219_201142`)
 
-Avec huit caméras, le CPU atteint ponctuellement 98 %. Cependant, aucune interruption vidéo n'est détectée.
+| UE lancés | 10 | 25 | 50 | 100 | 200 |
+|---|---|---|---|---|---|
+| UE enregistrés (sessions PDU) | 10 | 25 | 50 | 97 | 198 |
+| CPU max (%) | 45 | 61 | 66 | 78 | 95 |
 
-## 4. E3 — Coexistence MIoT et eMBB
+Aucun rejet ni retransmission. Les UE manquants restent en service limité (défaut d’UERANSIM v3.2.7, corrigé en v3.4.0).
 
-| Indicateur | Vidéo seule | Coexistence |
-|---|---:|---:|
-| Caméras | 4 | 4 |
-| Agents MIoT | 0 | 20 |
-| Débit vidéo reçu (Mbps) | 10,010 | 10,006 |
-| Pertes UDP (%) | 0,042 | 0 |
-| Gigue (ms) | 0,189 | 0,778 |
-| CPU moyen vidéo (%) | 21,8 | 27,6 |
-| Livraison MIoT (%) | — | 100 |
+## 4. E1 : capacité de collecte MIoT (`resultats_E1.csv`)
 
-Les deux services fonctionnent simultanément sans interruption vidéo détectée. Les 3 600 messages IoT attendus ont été enregistrés.
+Agents dans l’UE MIoT, 1 message/s pendant 60 s, sans vidéo ni `tc`.
 
-Le débit vidéo reste pratiquement stable, tandis que la gigue et la consommation CPU augmentent lors de cet essai de coexistence.
+| Agents | 10 | 25 | 50 | 100 | 200 | 300 |
+|---|---|---|---|---|---|---|
+| Livraison | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Délai moyen (p95), ms | 6 (11) | 6 (13) | 6 (12) | 8 (16) | 13 (37) | 18 (29) |
+| CPU moyen (%) | 22 | 26 | 31 | 39 | 52 | 62 |
 
-## 5. E4 — Différenciation QoS
+41 100 messages publiés, tous enregistrés. Le CPU max (98 à 100 %) n’apparaît qu’au lancement simultané des agents Python.
 
-| Indicateur | Off | Shared | Prio |
-|---|---:|---:|---:|
-| Limitation (Mbps) | Aucune | 8 | 8 |
-| Débit vidéo reçu (Mbps) | 10,006 | 7,474 | 7,654 |
-| Pertes MPEG-TS estimées (%) | 0,002 | 6,293 | 5,700 |
-| Pertes UDP (%) | 0 | 26,488 | 26,503 |
-| Gigue (ms) | 0,778 | 0,654 | 0,841 |
-| Livraison MIoT (%) | 100 | 100 | 100 |
-| Paquets rejetés par tc | — | 32 587 | 30 117 |
-| Rejets dans la file prioritaire | — | — | 0 |
+## 5. E2 : capacité de transport vidéo (`resultats_E2.csv`)
 
-La limitation à 8 Mbps provoque une congestion et une dégradation des performances vidéo.
+| Caméras | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|
+| Débit attendu (Mbit/s) | 2 | 6 | 9,5 | 19 |
+| Débit reçu (Mbit/s) | 2,12 | 6,30 | 10,01 | 19,99 |
+| Pertes iPerf3 | 0 % | 0 % | 0 % | 0 % |
+| Interruptions | 0 | 0 | 0 | 0 |
 
-En mode prio, la classe prioritaire MIoT transmet 7 414 paquets sans rejet, tandis que les rejets sont concentrés dans la classe non prioritaire.
+Sans goulot, huit caméras (environ 20 Mbit/s) passent sans dégradation.
 
-La différenciation du trafic est donc fonctionnelle. Toutefois, aucune amélioration du taux de livraison MQTT n'est démontrée, celui-ci étant déjà de 100 % en mode shared.
+## 6. E3 : coexistence au goulot partagé de 10 Mbit/s (`resultats_E3.csv`)
 
-## 6. Limites expérimentales
+50 agents (130 messages chacun) et 8 caméras (19 Mbit/s).
 
-- Une seule répétition valide par scénario sur la VM d'intégration.
-- Réseau d'accès 5G simulé, sans interface radio réelle.
-- Différenciation effective réalisée par Linux tc, et non par une allocation dynamique des ressources radio 5G.
-- Délais de livraison MQTT et retransmissions non évalués.
-- Instabilités ponctuelles des sessions UERANSIM.
-- Essais perturbés par des problèmes de connectivité ou d'authentification exclus de la comparaison finale.
-- Phases vidéo FFmpeg et iPerf3 réalisées successivement.
+| Phase | Livraison MIoT | Délai MIoT moyen (p95) | Débit vidéo reçu | Pertes iPerf3 |
+|---|---|---|---|---|
+| MIoT seul | 100 % (6 500/6 500) | 6 ms (15 ms) | – | – |
+| Vidéo seule | – | – | 9,37 Mbit/s | 53,7 % |
+| MIoT et vidéo | 100 % (6 500/6 500) | 5,8 s (44,5 s) | 9,42 Mbit/s | 54,3 % |
 
-## 7. Conclusion
+La vidéo ne fait perdre aucune mesure (MQTT sur TCP, QoS 1), mais elle multiplie leur délai par près de mille.
 
-Les expériences démontrent la faisabilité de l'intégration des services MIoT et eMBB dans une architecture 5G simulée et supervisée.
+## 7. E4 : apport de la différenciation (`resultats_E4.csv`)
 
-L'environnement permet la transmission simultanée des données IoT et des flux vidéo, leur supervision et l'application de politiques de différenciation QoS.
+Même charge que E3, goulot de 10 Mbit/s, 2 Mbit/s garantis au MIoT en C. iPerf3 : 1 Mbit/s MIoT (datagrammes de 200 octets) en même temps que 15 Mbit/s eMBB, 30 s.
 
-Des répétitions supplémentaires et une analyse des délais de livraison sont nécessaires pour consolider les conclusions sur les performances et la priorisation.
+| Configuration | Livraison | Délai MIoT moyen (p95) | Pertes MIoT iPerf3 | Débit vidéo reçu |
+|---|---|---|---|---|
+| A : trafic partagé (`shared`, agents dans `ue-embb`) | 100 % | 8,5 s (48,1 s) | 26 % | 9,26 Mbit/s |
+| B : tranches seules (`shared`, agents dans `ue-miot`) | 100 % | 5,9 s (39,2 s) | 38 % | 9,40 Mbit/s |
+| C : tranches et priorité (`prio`, agents dans `ue-miot`) | 100 % | 5 ms (13 ms) | 0 % | 9,30 Mbit/s |
 
-## 8. Sources des résultats
+En C, la classe MIoT (1:10) ne rejette aucun paquet ; tous les rejets portent sur la classe eMBB (1:20). Les tranches seules ne protègent pas le MIoT ; les tranches associées à la priorité `tc` ramènent son délai au niveau mesuré sans vidéo, sans perte de débit vidéo. Le délai des mesures au fil de l’essai est dans `experiments/campagne_20261219/e4_delais.csv`.
 
-- `resultats_E1.csv`
-- `resultats_E2.csv`
-- `resultats_E3.csv`
-- `resultats_E4.csv`
-- Statistiques tc des essais shared et prio.
-- Résultats bruts FFmpeg, iPerf3 et PostgreSQL.
+## 8. Limites
+
+- Une seule répétition par essai : l’écart entre A et B n’est pas interprétable ; celui entre B et C (facteur supérieur à mille) l’est.
+- RAN simulé (UERANSIM) : pas de radio réelle.
+- La priorité vient de Linux `tc` à un goulot créé pour l’essai, pas du slicing 3GPP.
+- Une seule machine : toutes les fonctions partagent le même processeur.
+- Le récepteur vidéo sous-estime les pertes au goulot (15 à 17 % contre 54 % pour iPerf3).
