@@ -116,6 +116,11 @@ Campagne finale du 19/12/2026 (une répétition par essai) : résultats dans [`e
 | [`applications/iot/README.md`](applications/iot/README.md) | Partie 4 : agents MQTT, backend et API |
 | [`applications/video/README.md`](applications/video/README.md) | Partie 5 : scripts vidéo et scénarios |
 | [`docs/ibtihal.md`](docs/ibtihal.md) | Partie 6 : intégration, supervision, QoS et campagne E1 à E4 |
+| [`docs/PLANNING.md`](docs/PLANNING.md) | Planning et responsable de chaque partie |
+| [`docs/TABLEAU_CA.md`](docs/TABLEAU_CA.md) | Correspondance des critères CA-01 à CA-11 avec les preuves |
+| [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md) | Procédure de démonstration finale |
+| [`experiments/FICHE_ESSAI.md`](experiments/FICHE_ESSAI.md) | Gabarit de fiche d’essai |
+| [`experiments/GUIDE_CAMPAGNE.md`](experiments/GUIDE_CAMPAGNE.md) | Procédure complète de la campagne B0 et E0 à E4 |
 | [`repartition_des_taches/`](repartition_des_taches/) | Objectifs, livrables et critères de chaque partie |
 
 ## 9. Portée des résultats
