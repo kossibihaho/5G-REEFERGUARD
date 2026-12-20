@@ -1,7 +1,5 @@
 # Correspondance des critères d’acceptation CA-01 à CA-11
 
-Même tableau que l’annexe D du rapport, avec les preuves dans le dépôt.
-
 | Critère | Partie | Preuve dans le dépôt | Section du rapport | Statut |
 |---|---|---|---|---|
 | CA-01 L’environnement virtuel est provisionné avec Terraform | 1 | `infrastructure/terraform/main.tf`, `create_vm.sh` ; `terraform plan` sans modification | 3.1 | Atteint |
