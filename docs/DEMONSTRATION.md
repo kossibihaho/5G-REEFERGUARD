@@ -1,6 +1,6 @@
 # Procédure de démonstration finale
 
-Durée : 20 minutes environ. La VM est déjà installée (Terraform et Ansible, voir `README.md`, §5) et VirtualBox utilise VT-x. Les commandes détaillées et les captures sont dans [`experiments/GUIDE_CAMPAGNE.md`](../experiments/GUIDE_CAMPAGNE.md), partie A.
+Durée : 20 minutes environ. La VM est déjà installée (Terraform et Ansible, voir `README.md`, §5) et VirtualBox utilise VT-x. Les commandes détaillées sont dans [`experiments/GUIDE_CAMPAGNE.md`](../experiments/GUIDE_CAMPAGNE.md), partie A.
 
 ## 1. Préparation (avant la séance)
 
