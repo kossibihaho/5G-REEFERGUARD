@@ -28,7 +28,7 @@ export C=~/campagne_$(date +%Y%m%d)
 mkdir -p $C
 sudo -v
 while true; do sudo -n -v; sleep 60; done &   # garde sudo actif pendant les longues boucles
-nproc; free -h          # notez vCPU et mémoire pour le tableau 4.1
+nproc; free -h          
 ```
 Gardez ce terminal pour toute la séance : les variables y sont définies.
 
