@@ -4,7 +4,7 @@ Une seule séance, dans l’ordre. La campagne finale du 19/12/2026 a été fait
 Le protocole suit le chapitre 4 du rapport : goulot de **10 Mbit/s**, **E3 en trois phases**, **E4 avec les configurations A, B et C**. 
 ---
 
-# Partie A : préparation et captures fonctionnelles
+# Partie A : préparation
 
 ## A0. Sur l'hôte Windows
 
