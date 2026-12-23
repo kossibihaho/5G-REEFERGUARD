@@ -1,4 +1,4 @@
-# Guide : captures du rapport et campagne de tests complète (E0 à E4)
+# Guide : campagne de tests complète (E0 à E4)
 
 Une seule séance, dans l’ordre. La campagne finale du 19/12/2026 a été faite avec **une seule répétition par essai** (`REP=1`, environ 1 h 15). 
 Le protocole suit le chapitre 4 du rapport : goulot de **10 Mbit/s**, **E3 en trois phases**, **E4 avec les configurations A, B et C**. 
