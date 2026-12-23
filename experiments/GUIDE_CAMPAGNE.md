@@ -19,7 +19,7 @@ terraform plan
 ```
 À voir : « No changes. Your infrastructure matches the configuration. » Ne lancez **pas** `terraform apply`.
 
-**C15_vbox_vtx.png** (fig. 27) : ouvrez `%USERPROFILE%\VirtualBox VMs\REEFERGUARD-VM01\Logs\VBox.log` et cherchez `VT-x` ou `HM:`. Capturez la ligne qui montre que VirtualBox utilise VT-x. Si un ancien journal (`VBox.log.1` à `.3`) contient encore `NEM`, faites aussi **C15b_vbox_nem.png** (« avant »).
+Ouvrez `%USERPROFILE%\VirtualBox VMs\REEFERGUARD-VM01\Logs\VBox.log` et cherchez `VT-x` ou `HM:`. Capturez la ligne qui montre que VirtualBox utilise VT-x. Si un ancien journal (`VBox.log.1` à `.3`) contient encore `NEM`.
 
 ## A1. Ouvrir la session sur la VM (terminal 1)
 ```bash
@@ -43,14 +43,14 @@ cd $REPO/infrastructure/ansible
 ansible-playbook site.yml --ask-become-pass   # 1re fois, pas de capture
 ansible-playbook site.yml --ask-become-pass   # 2e fois
 ```
-**C02_ansible_changed0.png** : le bloc `PLAY RECAP` de la 2e exécution, avec `changed=0` et `failed=0`.
+Le bloc `PLAY RECAP` de la 2e exécution, avec `changed=0` et `failed=0`.
 
 ## A3. Services Open5GS et Mosquitto
 ```bash
 sudo systemctl status open5gs-amfd open5gs-smfd open5gs-upfd open5gs-nssfd --no-pager | grep -E "●|Active"
 docker ps --format '{{.Names}} {{.Status}}' | grep mosquitto
 ```
-**A1_open5gs_services.png** (annexe) : chaque service en `active (running)`. Mosquitto doit être `Up`, sinon relancez `ansible-playbook site.yml`.
+Chaque service en `active (running)`. Mosquitto doit être `Up`, sinon relancez `ansible-playbook site.yml`.
 
 ## A4. Lancer l'enregistrement Wireshark AVANT le RAN
 Dans un **terminal 2**, laissez tourner :
@@ -67,7 +67,7 @@ sudo 5g-network/ueransim/ran-start.sh start
 sudo 5g-network/ueransim/ran-start.sh status
 grep -E "PDU Session establishment is successful|TUN interface" /var/log/reeferguard/ue-miot.log | tail -3
 ```
-**C04_ran_pdu.png** : la sortie de `status` et la ligne `PDU Session establishment is successful`.
+La sortie de `status` et la ligne `PDU Session establishment is successful`.
 Au bout de 20 secondes, arrêtez tcpdump (Ctrl+C dans le terminal 2).
 
 ## A6. Interfaces (fig. 15 et 18 fusionnées)
@@ -76,14 +76,14 @@ ip -br addr show ogstun; ip -br addr show ogstun2
 sudo ip netns exec ue-embb ip -br addr show uesimtun0
 sudo ip netns exec ue-miot ip -br addr show uesimtun0
 ```
-**C05_interfaces.png** : ogstun en 10.45.0.1, ogstun2 en 10.46.0.1, l'UE eMBB en 10.45.x.x, l'UE MIoT en 10.46.x.x.
+Ogstun en 10.45.0.1, ogstun2 en 10.46.0.1, l'UE eMBB en 10.45.x.x, l'UE MIoT en 10.46.x.x.
 
 ## A7. Preuve du slicing (nouvelle, CA-05)
 ```bash
 sudo grep -E "S_NSSAI|DNN" /var/log/open5gs/amf.log | tail -4
 sudo grep -iE "ipv4" /var/log/open5gs/smf.log | tail -4
 ```
-**C06_slices_amf_smf.png** : `imsi-…001 DNN[internet] S_NSSAI[SST:1]` et `imsi-…002 DNN[miot] S_NSSAI[SST:3]`, puis les adresses. Surlignez les deux lignes de l'AMF.
+`imsi-…001 DNN[internet] S_NSSAI[SST:1]` et `imsi-…002 DNN[miot] S_NSSAI[SST:3]`, puis les adresses. Surlignez les deux lignes de l'AMF.
 
 ## A8. Wireshark (nouvelle)
 Sur l'hôte (PowerShell) :
@@ -91,7 +91,7 @@ Sur l'hôte (PowerShell) :
 scp <utilisateur>@192.168.56.10:/tmp/ngap.pcap .
 ```
 Ouvrez le fichier dans Wireshark. Dans Édition > Préférences > Protocols > NAS-5GS, cochez « Try to detect and decode 5G-EA0 ciphered messages ». Filtre : `ngap`.
-**C07_wireshark_ngap.png** : Registration request, Authentication, Security mode, Registration accept, PDU session establishment request et accept. Dans le panneau du bas, dépliez le S-NSSAI (SST 3) d'un message de l'UE MIoT.
+Registration request, Authentication, Security mode, Registration accept, PDU session establishment request et accept. Dans le panneau du bas, dépliez le S-NSSAI (SST 3) d'un message de l'UE MIoT.
 
 ## A9. Passage par la 5G (fig. 21)
 ```bash
@@ -100,7 +100,7 @@ cd $REPO/applications/video/scripts
 ./prepare_videos.sh        # vidéos de test (nécessaire pour E2 à E4)
 ./check_path.sh
 ```
-**C08_check_path.png** : la ligne « OK : … paquets GTP-U vus ».
+La ligne « OK : … paquets GTP-U vus ».
 
 ## A10. Interface web Open5GS (fig. 14)
 Dans le terminal 2 :
@@ -109,7 +109,7 @@ cd ~/open5gs-2.8.0/webui
 HOSTNAME=0.0.0.0 PORT=9999 npm run dev
 ```
 Sur l'hôte, ouvrez http://192.168.56.10:9999.
-**C03_webui_abonnes.png** : la liste avec les deux IMSI et le détail de l'abonné MIoT (SST 3, DNN `miot`). Ensuite, Ctrl+C.
+La liste avec les deux IMSI et le détail de l'abonné MIoT (SST 3, DNN `miot`). Ensuite, Ctrl+C.
 
 ## A11. Kubernetes (nouvelle)
 Terminal 1 :
@@ -122,7 +122,7 @@ bash applications/iot/deploy-api.sh
 bash monitoring/deploy-monitoring.sh
 kubectl get pods,svc -n reeferguard
 ```
-**C09_kubectl_pods.png** : les pods iot-api, prometheus et grafana en `Running`, et les services backend-iot, prometheus et grafana.
+Les pods iot-api, prometheus et grafana en `Running`, et les services backend-iot, prometheus et grafana.
 
 ## A12. Backend MIoT (terminal 3, à laisser tourner toute la séance)
 ```bash
@@ -164,7 +164,7 @@ taux test 5 30
 ```
 Résultat attendu : 150 messages sur 150, soit 100 %.
 Sur l'hôte, ouvrez http://192.168.56.10:8000/containers, puis `/containers/CONT-test-1/measurements`. Si l'identifiant affiché diffère, utilisez celui de la liste.
-**C10_api_mesures.png** : la réponse JSON formatée.
+La réponse JSON formatée.
 ```bash
 sudo -u postgres psql -d reeferguard -c "SELECT container_id, sequence, temperature, humidity, reefer_status, door_open, received_at FROM measurements ORDER BY id DESC LIMIT 10;"
 ```
@@ -233,10 +233,10 @@ done
 ./summarize.py ../results/*_e3-video ../results/*_e3-coex | tee $C/e3_resume.md
 ```
 **Pendant la phase 3 de la 1re répétition**, sur l'hôte :
-- http://192.168.56.10:9091/targets → **A2_prometheus_targets.png** (annexe) : toutes les cibles `UP`.
-- http://192.168.56.10:3000, tableau de bord Infrastructure, « Last 15 minutes » → **C11_grafana_infra.png** (fig. 23) : CPU, mémoire, trafic ogstun et ogstun2.
-- Tableau de bord MIoT → **C12_grafana_miot.png** (nouvelle).
-- Facultatif : tableau de bord eMBB → **C12b_grafana_embb.png**.
+- http://192.168.56.10:9091/targets → toutes les cibles `UP`.
+- http://192.168.56.10:3000, tableau de bord Infrastructure, « Last 15 minutes » → CPU, mémoire, trafic ogstun et ogstun2.
+- Tableau de bord MIoT
+- Facultatif : tableau de bord eMBB.
 
 ## B5. E4 : apport de la différenciation (§4.6), environ 30 min
 Même charge que la phase 3 de E3 (50 agents et 8 caméras), goulot de 10 Mbit/s, 2 Mbit/s garantis au MIoT en C.
@@ -281,8 +281,8 @@ ip4 B shared ue-miot
 ip4 C prio   ue-miot
 sudo ./tc-e4.sh status
 ```
-**C14_iperf_shared_prio.png** (fig. 26) : les blocs `== B` et `== C` avec les lignes `receiver` et le pourcentage de pertes. On attend environ 44 % de pertes MIoT en B et 0 % en C.
-**C13_tc_classes.png** (fig. 25) : la sortie de `status` en mode prio, avec les compteurs `Sent` et `dropped`. La classe MIoT doit afficher 0 rejet.
+Les blocs `== B` et `== C` avec les lignes `receiver` et le pourcentage de pertes. On attend environ 44 % de pertes MIoT en B et 0 % en C.
+La sortie de `status` en mode prio, avec les compteurs `Sent` et `dropped`. La classe MIoT doit afficher 0 rejet.
 Si l'UE MIoT affiche « unable to connect », relancez la commande `ip4` concernée. Ce cas est déjà décrit dans `docs/Kossi.md` §8.3.
 
 ---
@@ -298,23 +298,6 @@ cd ~ && tar czf resultats_$(date +%Y%m%d).tgz $(basename $C) \
 ```
 Arrêtez le subscriber et les redirections de ports (Ctrl+C).
 
-Envoyez-moi :
-1. le dossier `captures/` ;
-2. l'archive `resultats_<date>.tgz` (à récupérer avec `scp`).
-
-Avec ces fichiers, je remplis les tableaux 4.1 à 4.7, je trace les figures 28 à 34 et j'insère les captures avec leurs légendes.
-
-## Récapitulatif des captures (18, plus 2 facultatives)
-| Fichier | Figure | Section |
-|---|---|---|
-| C01_terraform_plan | nouvelle | 3.1 |
-| C02_ansible_changed0 | 11 | 3.1 |
-| C03_webui_abonnes | 14 | 3.2 |
-| C04_ran_pdu | 16 + 17 | 3.3 |
-| C05_interfaces | 15 + 18 | 3.3 |
-| C06_slices_amf_smf | nouvelle | 3.2 |
-| C07_wireshark_ngap | nouvelle | 3.3 |
-| C08_check_path | 21 | 3.5 |
 | C09_kubectl_pods | nouvelle | 3.6 |
 | C10_api_mesures | 19 | 3.4 |
 | C11_grafana_infra | 23 | 3.6 |
