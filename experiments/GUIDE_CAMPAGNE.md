@@ -1,18 +1,13 @@
 # Guide : captures du rapport et campagne de tests complète (E0 à E4)
 
-Une seule séance, dans l’ordre. La campagne finale du 19/12/2026 a été faite avec **une seule répétition par essai** (`REP=1`, environ 1 h 15). Le plan d’évaluation en prévoit trois (`REP=3`, environ 3 h).
-
-Le protocole suit le chapitre 4 du rapport : goulot de **10 Mbit/s**, **E3 en trois phases**, **E4 avec les configurations A, B et C**. J'ajoute la mesure du **délai de livraison MQTT** : comme MQTT passe par TCP, la livraison reste à 100 %. C'est le délai qui montre l'effet de la priorité.
-
-Captures : PNG dans un dossier `captures/`, sous le nom indiqué. Terminal large (au moins 120 colonnes), recadré sur l'essentiel. Schémas et graphiques : rien à capturer, je les fais à partir des résultats.
-
+Une seule séance, dans l’ordre. La campagne finale du 19/12/2026 a été faite avec **une seule répétition par essai** (`REP=1`, environ 1 h 15). 
+Le protocole suit le chapitre 4 du rapport : goulot de **10 Mbit/s**, **E3 en trois phases**, **E4 avec les configurations A, B et C**. 
 ---
 
 # Partie A : préparation et captures fonctionnelles
 
 ## A0. Sur l'hôte Windows
 
-**C01_terraform_plan.png** (nouvelle, CA-01)
 ```powershell
 cd <dossier du dépôt>\infrastructure\terraform
 terraform plan
@@ -168,7 +163,6 @@ La réponse JSON formatée.
 ```bash
 sudo -u postgres psql -d reeferguard -c "SELECT container_id, sequence, temperature, humidity, reefer_status, door_open, received_at FROM measurements ORDER BY id DESC LIMIT 10;"
 ```
-**A3_postgresql.png** (annexe D).
 
 ---
 
@@ -204,7 +198,6 @@ for r in $(seq 1 $REP); do for n in 10 25 50 100 200 300; do
   taux $P $n 60 | tee $C/$P.txt
 done; done
 ```
-Pour le tableau 4.4 : publiés = n × 60 ; reçus, taux et délai dans `$C/e1-*.txt` ; CPU max dans `$C/e1-*-cpu.csv`.
 
 ## B3. E2 : capacité vidéo (§4.4), environ 35 min
 Sans MIoT, sans tc. Chaque répétition enchaîne la phase vidéo puis la phase iPerf3.
@@ -296,15 +289,3 @@ sudo $REPO/5g-network/ueransim/ran-start.sh stop
 cd ~ && tar czf resultats_$(date +%Y%m%d).tgz $(basename $C) \
    -C $REPO experiments/E0/runs applications/video/results
 ```
-Arrêtez le subscriber et les redirections de ports (Ctrl+C).
-
-| C09_kubectl_pods | nouvelle | 3.6 |
-| C10_api_mesures | 19 | 3.4 |
-| C11_grafana_infra | 23 | 3.6 |
-| C12_grafana_miot (+ C12b eMBB) | nouvelle | 3.6 |
-| C13_tc_classes | 25 | 3.7 |
-| C14_iperf_shared_prio | 26 | 3.7 |
-| C15_vbox_vtx (+ C15b) | 27 | 3.8 |
-| A1_open5gs_services | 13 | annexe |
-| A2_prometheus_targets | 24 | annexe |
-| A3_postgresql | 20 | annexe D |
