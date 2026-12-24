@@ -1,4 +1,4 @@
-# Partie 6 — Infrastructure, intégration, supervision et QoS
+# Partie 6 : Infrastructure, intégration, supervision et QoS
 
 **Responsable : Ibtihal El Abbassi**
 
