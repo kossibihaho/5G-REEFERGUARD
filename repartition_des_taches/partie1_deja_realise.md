@@ -1,4 +1,4 @@
-# PARTIE 1 (Travaux déjà réalisés) : infrastructure et environnement de base
+# PARTIE 1 : infrastructure et environnement de base
 
 ## 1. Objectif
 
